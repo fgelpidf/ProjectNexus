@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51742de81275d824eb4c6fc39066ed5c, type: 3}
+  m_Name: WV_01
+  m_EditorClassIdentifier: ProjectNexus.Runtime::ProjectNexus.Waves.WaveDefinition
+  groups:
+  - enemy: {fileID: 11400000, guid: 78d98dd06b010fb42bba136e415b8072, type: 2}
+    count: 5
+  maxAlive: 5
+  spawnInterval: 1.5
+  healthScale: 1
+  damageScale: 1
+  clearBonus: 400
+  parSeconds: 55
+  reinforcement: {fileID: 0}

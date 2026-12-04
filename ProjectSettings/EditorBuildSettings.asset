@@ -4,5 +4,14 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/Bootstrap/SCN_Bootstrap.unity
+    guid: e9ca791dc400e624682ad79e3febf036
+  - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu/SCN_MainMenu.unity
+    guid: e103081a54786524494de519c327755b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Arena/SCN_Arena_SectorA.unity
+    guid: 9721ff9bf66825e4fbf5646a8f723ba9
   m_configObjects: {}

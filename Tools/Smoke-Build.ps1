@@ -1,0 +1,31 @@
+[CmdletBinding()]
+param(
+    [ValidateSet('God', 'Normal', 'Idle')]
+    [string]$Mode = 'God',
+    [int]$TimeoutSeconds = 480
+)
+
+$ErrorActionPreference = 'Stop'
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$Player = Join-Path $ProjectRoot 'Builds/Windows/PROJECT-NEXUS.exe'
+if (-not (Test-Path -LiteralPath $Player)) { throw 'Build the player first: .\Tools\Build-Windows.ps1' }
+
+$output = Join-Path $ProjectRoot "Artifacts/Smoke/$Mode"
+if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $output | Out-Null
+
+$playerArgs = @('-screen-fullscreen', '0', '-screen-width', '1920', '-screen-height', '1080',
+    '-nexusSmoke', "`"$output`"", '-logFile', "`"$(Join-Path $output 'player.log')`"")
+if ($Mode -eq 'God') { $playerArgs += '-nexusGod' }
+if ($Mode -eq 'Idle') { $playerArgs += '-nexusIdle' }
+
+Write-Host "Smoke run ($Mode): a game window opens and closes by itself." -ForegroundColor Cyan
+$process = Start-Process -FilePath $Player -ArgumentList $playerArgs -PassThru
+if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+    $process.Kill()
+    throw "Smoke run timed out after $TimeoutSeconds s. See $output"
+}
+
+Get-Content (Join-Path $output 'report.txt')
+if ($process.ExitCode -ne 0) { throw "Smoke run failed with exit code $($process.ExitCode). See $output" }
+Write-Host "Smoke run passed. Screenshots in $output" -ForegroundColor Green

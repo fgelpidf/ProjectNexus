@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4359bb651386e08489ffe31c8e049ebc, type: 3}
+  m_Name: EN_Warden
+  m_EditorClassIdentifier: ProjectNexus.Runtime::ProjectNexus.Enemies.EnemyDefinition
+  displayName: Warden
+  role: 3
+  prefab: {fileID: 3986653692004627840, guid: 04764b99eff1e6d42a5a19fb81a45d18, type: 3}
+  maxHealth: 2400
+  score: 3000
+  recoveryVulnerability: 1.3
+  moveSpeed: 2.8
+  acceleration: 24
+  turnSpeed: 200
+  attack: 1
+  attackDamage: 8
+  attackRange: 45
+  slamRadius: 5
+  windupSeconds: 0.9
+  recoverySeconds: 1.4
+  cooldownSeconds: 1.2
+  burstCount: 6
+  burstInterval: 0.12
+  projectileSpeed: 24
+  spreadDegrees: 3.5
+  preferredMinRange: 5
+  preferredMaxRange: 20
+  coreColor: {r: 1, g: 0.12, b: 0.45, a: 1}
+  spawnSeconds: 2

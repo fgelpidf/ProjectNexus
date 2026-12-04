@@ -1,25 +1,10 @@
 {
   "name": "ProjectNexus.Tests.EditMode",
   "rootNamespace": "ProjectNexus.Tests.EditMode",
-  "references": [
-    "ProjectNexus.Runtime"
-  ],
-  "includePlatforms": [
-    "Editor"
-  ],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
+  "references": ["ProjectNexus.Runtime", "ProjectNexus.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.AI.Navigation", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "includePlatforms": ["Editor"],
   "overrideReferences": true,
-  "precompiledReferences": [
-    "nunit.framework.dll"
-  ],
+  "precompiledReferences": ["nunit.framework.dll"],
   "autoReferenced": false,
-  "defineConstraints": [
-    "UNITY_INCLUDE_TESTS"
-  ],
-  "versionDefines": [],
-  "optionalUnityReferences": [
-    "TestAssemblies"
-  ],
-  "noEngineReferences": false
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
 }

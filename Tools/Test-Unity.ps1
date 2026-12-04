@@ -17,18 +17,20 @@ New-Item -ItemType Directory -Force -Path $resultsDir | Out-Null
 $resultsFile = Join-Path $resultsDir "$TestPlatform-results.xml"
 $logFile = Join-Path $resultsDir "$TestPlatform-unity.log"
 
-$args = @(
+$unityArgs = @(
     '-batchmode',
-    '-projectPath', $ProjectRoot,
+    '-projectPath', "`"$ProjectRoot`"",
     '-runTests',
     '-testPlatform', $TestPlatform,
-    '-testResults', $resultsFile,
-    '-logFile', $logFile
+    '-testResults', "`"$resultsFile`"",
+    '-logFile', "`"$logFile`""
 )
 
 Write-Host "Running Unity $TestPlatform tests..." -ForegroundColor Cyan
-& $Unity @args
-$exitCode = $LASTEXITCODE
+if (Test-Path -LiteralPath $resultsFile) { Remove-Item -LiteralPath $resultsFile }
+# Unity.exe is a GUI-subsystem process: Start-Process -Wait is required to get its real exit code.
+$process = Start-Process -FilePath $Unity -ArgumentList $unityArgs -Wait -PassThru -NoNewWindow
+$exitCode = $process.ExitCode
 if ($exitCode -ne 0) {
     Write-Error "Unity test process failed with exit code $exitCode. See $logFile"
     exit $exitCode

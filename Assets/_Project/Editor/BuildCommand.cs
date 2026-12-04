@@ -35,7 +35,9 @@ namespace ProjectNexus.EditorTools
                 scenes = scenes,
                 locationPathName = outputPath,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
+                options = Environment.GetCommandLineArgs().Contains("-development")
+                    ? BuildOptions.Development
+                    : BuildOptions.None
             };
 
             Debug.Log($"[PROJECT NEXUS] Building Windows x64 to: {outputPath}");

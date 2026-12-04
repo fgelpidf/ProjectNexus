@@ -31,3 +31,11 @@ Desktop.ini
 # Unity generated
 sysinfo.txt
 *.stackdump
+
+# Reference screenshots of commercial games: never versioned
+GraphicExample/
+# Asset Store packages: not redistributable, see ASSET_REGISTER
+Assets/ThirdParty/*
+!Assets/ThirdParty/.gitkeep
+# Plan execution scratch
+.superpowers/

@@ -10,6 +10,10 @@ Pagine lette il 2026-12-05. "Verificato" significa letto sulla pagina del negozi
 | Corridoio / props | [3D Free Modular Kit](https://assetstore.unity.com/packages/3d/environments/3d-free-modular-kit-85732) | Barking Dog | 10,3 MB | 6000.3.11 | Compatibile su 6000.3.11f1 | Piccolo, orientato a interni/showroom: probabile solo come integrazione |
 | Arma | [FPS Assault Rifle - Sci-Fi weapon edition](https://assetstore.unity.com/packages/3d/props/weapons/fps-assault-rifle-sci-fi-weapon-edition-235010) | Serrage_CGArt | 263,7 MB | 2020.3.40 | Compatibile (solo HDRP) | Animazioni NON VERIFICATE |
 | Robot | [Stylized Sci Fi Mech Robot](https://assetstore.unity.com/packages/3d/characters/robots/stylized-sci-fi-mech-robot-asset-355418) | RetroStyle Games | 45,6 MB | 6000.2.14 | Compatibile (solo HDRP) | Stile stilizzato, non realistico; rig NON VERIFICATO |
+| Mani + arma animate | [Easy FPS](https://assetstore.unity.com/packages/3d/characters/humanoids/sci-fi/easy-fps-73776) | Mario Haberle | 42,1 MB | 5.5.0 | NON VERIFICATO (nessuna tabella) | Del 2019; mani e arma animate secondo la pagina, qualità NON VERIFICATA; si importa solo l'arte, non gli script |
+| Robot | [Sentry Robot](https://assetstore.unity.com/packages/3d/characters/robots/sentry-robot-222899) | Tvtig | 5,6 MB | 2020.3.29 | Compatibile | Rig dichiarato, animazioni NON VERIFICATE; parola chiave "Cartoon" |
+
+Il 2026-12-05 le sei pagine risultano aggiunte all'account dell'utente; nessun `.unitypackage` è ancora presente su disco.
 
 ## Materiali (CC0)
 
@@ -22,7 +26,7 @@ I singoli file verranno proposti con nome e dimensione prima di scaricarli.
 
 | Ruolo | Stato | Note |
 |---|---|---|
-| Mani in prima persona | `MISSING` | Nessun candidato gratuito verificato |
+| Mani in prima persona | `MISSING` | Candidato da valutare dopo il download: Easy FPS |
 | Robot umanoide realistico animato | `MISSING` | Quelli adatti trovati sono a pagamento (18–32 EUR) |
 | Fumo, scintille, fuoco | Da realizzare | [Particle Pack](https://assetstore.unity.com/packages/vfx/particles/particle-pack-127325) di Unity è gratuito ma la pagina non indica compatibilità HDRP: gli effetti verranno costruiti nel progetto |
 | Cavi, tubi, dettagli industriali | Parziale | Dal corridoio; il resto modellabile in Blender |

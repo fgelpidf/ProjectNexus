@@ -2,6 +2,22 @@
 
 Esiti ammessi: `PASS`, `FAIL`, `MISSING`, `NOT VERIFIED`. Ogni voce ha una prova. Una voce non provata è `NOT VERIFIED`.
 
+## Compilazione del 2026-12-05 — gioco, `SCN_Arena_SectorA` (Fase 2)
+
+Prove: screenshot dello smoke della build a 2560×1440 High (`Artifacts/Smoke/God/`, non versionati). Giudizi visivi: autore dell'implementazione, su fermi immagine.
+
+| Area | Voce | Esito | Prova / motivo |
+|---|---|---|---|
+| Geometria | Nessuna superficie graybox visibile | PASS | EditMode `Arena_ShowsNoGrayboxSurfaces` |
+| Geometria | Varietà dei moduli | FAIL | Pannelli di parete e casse molto ripetuti |
+| Luce | Contrasto blu / arancio | FAIL | Dominante blu e viola, arancio debole |
+| Armi | Arma in primo piano e fiammata | PASS | Combattimento wave 4 |
+| Mani | Mani credibili in prima persona | FAIL | Quasi fuori quadro |
+| Robot | Nemici con modello e animazione di cammino | PASS | EditMode `Enemy_WearsAnAnimatedRobot_ThatFitsItsHitbox`; PlayMode `Rusher_WalksOnScreen_WhileItChases` |
+| Leggibilità | Nemici distinguibili a distanza | FAIL | A distanza media i robot sono piccoli e poco contrastati |
+| Prestazioni | 2560×1440 High ≥ 60 fps | PASS | media 98–108 fps in wave 9 |
+| Approvazione | Approvazione visiva dell'utente | NOT VERIFIED | In attesa |
+
 ## Compilazione del 2026-12-05 — scena `SCN_Demo_Corridor`
 
 Ambiente: Unity 6000.6.12f1, HDRP 17.6.0, i7-9700KF, RTX 2080 SUPER, 32 GB, 1920×1080, preset High, vsync off.
@@ -46,4 +62,4 @@ Prove: `Artifacts/DemoCapture/view1..4.png` e `report.txt` (`.\Tools\Capture-Dem
 | 5 — sala blu con reattore | Dominante blu, atmosfera fredda | Macchinario centrale, archi elettrici, tubature a soffitto |
 | 6 — corridoio ambra con terminali | Contrasto caldo, profondità | Schermi, personaggi, foschia calda densa, arma ravvicinata |
 
-**Giudizio complessivo:** il corridoio si avvicina alla direzione richiesta; sala finale, mani, robot ed effetti **non** raggiungono ancora la qualità dei riferimenti. La grafica del gioco (arena) è ancora quella procedurale: la Fase 1 non la modifica.
+**Giudizio complessivo:** il corridoio si avvicina alla direzione richiesta; sala finale, mani, robot ed effetti **non** raggiungono ancora la qualità dei riferimenti. La grafica del gioco è trattata nella sezione Fase 2 qui sopra.

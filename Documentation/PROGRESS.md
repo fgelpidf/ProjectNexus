@@ -2,7 +2,7 @@
 
 > Claude Code deve aggiornare questo file dopo ogni milestone. Non contrassegnare come DONE ciò che non è stato verificato.
 
-**Versione:** 0.1.0 — **Verdetto release (2026-12-04): NON ancora READY.** I flussi sono verificati in automatico (test e build giocata da un bot); manca la prova manuale con mouse, tastiera e audio, e la grafica resta procedurale.
+**Versione:** 0.1.0 — **Verdetto release (2026-12-04): NON ancora READY.** I flussi sono verificati in automatico (test e build giocata da un bot); manca la prova manuale con mouse, tastiera e audio, e la qualità grafica dei riferimenti non è raggiunta su tutti i punti.
 
 | Milestone | Stato | Ultima verifica | Note |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 
 ## Interfaccia unificata (2026-12-05, branch `feature/ui-hud-redesign`)
 
-**Stato:** UI-1…UI-6 implementate e verificate in automatico. Prova manuale con mouse, tastiera e audio: NOT VERIFIED. Lavoro non committato.
+**Stato:** UI-1…UI-6 implementate e verificate in automatico. Prova manuale con mouse, tastiera e audio: NOT VERIFIED. Prima del commit (2026-12-05) rieseguiti `Test-Unity.ps1` EditMode 90/90 e PlayMode 39/39 PASS e `Build-Windows.ps1` OK; smoke non rieseguito.
 
 | Verifica (2026-12-05, macchina indicata in Environment) | Risultato | Baseline prima della UI |
 |---|---|---|
@@ -43,9 +43,29 @@ NOT VERIFIED, con passi manuali sulla build `Builds\Windows\PROJECT-NEXUS.exe`:
 - Impostazioni video: cambiare risoluzione, qualità e fullscreen, chiudere, riaprire il gioco.
 - Feel e audio: giocare una run, giudicando leggibilità in combattimento, intensità del flash di danno e suoni dell'interfaccia.
 
+## HDRP — Fase 2: il gioco con il nuovo aspetto (2026-12-05, commit `2452594`)
+
+**Stato:** il gioco completo (menu, arena, dieci ondate, Warden, vittoria o sconfitta) usa arena, armi e nemici dei pacchetti gratuiti. Gameplay invariato: stessi collider, NavMesh, gate, pickup e valori. Spec: `docs/superpowers/specs/2026-12-05-hdrp-phase2-arena-design.md`.
+
+| Verifica (2026-12-05, macchina indicata in Environment) | Risultato |
+|---|---|
+| `.\Tools\Test-Unity.ps1 -TestPlatform EditMode` | 63/63 PASS |
+| `.\Tools\Test-Unity.ps1 -TestPlatform PlayMode` | 28/28 PASS |
+| `.\Tools\Build-Windows.ps1` | OK |
+| `.\Tools\Smoke-Build.ps1 -Mode God -Width 2560 -Height 1440` | PASS: Victory wave 10, 153 eliminazioni, 0 errori |
+| `.\Tools\Smoke-Build.ps1 -Mode Normal -Width 2560 -Height 1440` | PASS: Victory wave 10, 153 eliminazioni, 70 danni subiti, 0 errori |
+| `.\Tools\Smoke-Build.ps1 -Mode Idle -Width 2560 -Height 1440` | PASS: Game Over wave 1, 0 errori |
+| Prestazioni 2560×1440 High, vsync off, wave 9 | media 98–108 fps nelle esecuzioni che l'hanno misurata; frame peggiore tra 10,7 e 22,2 ms |
+
+Corretto il bot dello smoke: dopo un cambio arma teneva premuto il grilletto e il fucile automatico non sparava più, con ondate di molti minuti e una prova God non conclusa. Test: `Autopilot_KeepsShooting_AfterSwitchingToTheAutomaticRifle`. Lo smoke annota ora i nemici vivi quando un'ondata supera 90 s simulati.
+
+NOT VERIFIED: partita manuale con mouse e tastiera, audio, preset Low / Medium / Ultra, Profiler, revisione indipendente del codice. La cattura della demo di questa fase (50–61 fps) è avvenuta mentre girava un'altra prova del gioco: il dato non è confrontabile e va ripetuto.
+
+Limiti: mani poco in quadro; punti deboli resi come lenti semplici; Shotgun ed Energy senza animazioni proprie; nemici realizzati con due soli modelli.
+
 ## HDRP — Fase 1 (2026-12-05, branch `feature/art-hdrp`)
 
-**Stato:** migrazione, pipeline asset, scena dimostrativa e checklist compilata. **In attesa dell'approvazione visiva.** La checklist (`14_VISUAL_QA_CHECKLIST.md`) contiene voci `FAIL` e `MISSING` (mani, robot realistici, fumo, console, spari): la qualità dei riferimenti non è raggiunta su quei punti. La grafica del gioco resta procedurale.
+**Stato:** migrazione, pipeline asset, scena dimostrativa e checklist compilata. **In attesa dell'approvazione visiva.** La checklist (`14_VISUAL_QA_CHECKLIST.md`) contiene voci `FAIL` e `MISSING` (mani, robot realistici, fumo, console, spari): la qualità dei riferimenti non è raggiunta su quei punti. In Fase 1 la grafica del gioco era ancora procedurale (superato dalla Fase 2).
 
 | Attività | Stato |
 |---|---|
@@ -109,7 +129,7 @@ Lo smoke è un autopilota che usa le armi reali tramite `IPlayerInput` (mira mol
 
 ## Known issues e limiti
 
-- Armi, nemici e arena sono composti da primitive e texture generate dal progetto: aspetto da prototipo curato, non asset di produzione.
+- Senza i pacchetti in `Assets/ThirdParty` armi, nemici e arena tornano a primitive e texture generate dal progetto.
 - Animazioni solo procedurali; nessun LOD, decal o occlusion culling.
 - Audio sintetizzato: un solo suono di impatto condiviso, nessun loop "idle" per nemico, ambience limitata al ronzio del reattore, nessun riverbero.
 - Nessun gamepad e nessuna rimappatura dei tasti (i comandi sono spiegati nella schermata Options).

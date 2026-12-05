@@ -14,10 +14,11 @@ namespace ProjectNexus.Diagnostics
     /// <summary>
     /// Automated smoke run of a built player. It only exists when the process is started with
     /// <c>-nexusSmoke &lt;output folder&gt;</c>; add <c>-nexusGod</c> for an invulnerable run to victory or
-    /// <c>-nexusIdle</c> for a run that never fights and therefore ends in defeat.
+    /// <c>-nexusIdle</c> for a run that never fights and therefore ends in defeat. <c>-nexusTour</c> stages every
+    /// screen of the interface for screenshots, at the size given on the command line and <c>-nexusUiScale</c>.
     /// It uses its own profile file, so the player's settings and best score are never touched.
     /// </summary>
-    public sealed class SmokeRunner : MonoBehaviour
+    public sealed partial class SmokeRunner : MonoBehaviour
     {
         private const float SimulatedStep = 1f / 30f;
         private const float SimulatedTimeLimit = 1500f;
@@ -28,6 +29,7 @@ namespace ProjectNexus.Diagnostics
         private string _output;
         private bool _god;
         private bool _idle;
+        private bool _tour;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install()
@@ -41,15 +43,47 @@ namespace ProjectNexus.Diagnostics
             runner._output = Path.GetFullPath(args[index + 1]);
             runner._god = Array.IndexOf(args, "-nexusGod") >= 0;
             runner._idle = Array.IndexOf(args, "-nexusIdle") >= 0;
+            runner._tour = Array.IndexOf(args, "-nexusTour") >= 0;
             Directory.CreateDirectory(runner._output);
             var profile = Path.Combine(runner._output, "smoke-profile.json");
             if (File.Exists(profile))
                 File.Delete(profile);
             ProfileStore.OverridePath(profile);
-            var quality = Array.IndexOf(args, "-nexusQuality");
-            if (quality >= 0 && quality + 1 < args.Length && int.TryParse(args[quality + 1], out var level))
-                ProfileStore.SaveSettings(new GameSettings { qualityLevel = level });
+            var settings = new GameSettings();
+            var changed = false;
+            if (Number(args, "-nexusQuality", out var level))
+            {
+                settings.qualityLevel = (int)level;
+                changed = true;
+            }
+
+            // The tour keeps the window at the requested size even after the settings screen applies the display.
+            if (runner._tour && Number(args, "-screen-width", out var width) && Number(args, "-screen-height", out var height))
+            {
+                settings.fullscreen = false;
+                settings.resolutionWidth = (int)width;
+                settings.resolutionHeight = (int)height;
+                changed = true;
+            }
+
+            if (Number(args, "-nexusUiScale", out var scale))
+            {
+                settings.uiScale = scale;
+                changed = true;
+            }
+
+            if (changed)
+                ProfileStore.SaveSettings(settings);
             DontDestroyOnLoad(runner.gameObject);
+        }
+
+        private static bool Number(string[] args, string name, out float value)
+        {
+            var index = Array.IndexOf(args, name);
+            value = 0f;
+            return index >= 0 && index + 1 < args.Length &&
+                   float.TryParse(args[index + 1], System.Globalization.NumberStyles.Float,
+                       System.Globalization.CultureInfo.InvariantCulture, out value);
         }
 
         private void OnEnable() => Application.logMessageReceived += OnLog;
@@ -65,7 +99,7 @@ namespace ProjectNexus.Diagnostics
         private IEnumerator Start()
         {
             Application.runInBackground = true;
-            Note($"mode: {(_idle ? "idle" : _god ? "god" : "normal")}");
+            Note($"mode: {(_tour ? "tour" : _idle ? "idle" : _god ? "god" : "normal")}");
             Note($"machine: {SystemInfo.processorType} | {SystemInfo.graphicsDeviceName} | {SystemInfo.systemMemorySize} MB");
             Note($"resolution: {Screen.width}x{Screen.height} quality: {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
 
@@ -79,9 +113,13 @@ namespace ProjectNexus.Diagnostics
             }
 
             yield return Shot("01_main_menu");
-            menu.Options.Open();
-            yield return Shot("02_options");
-            menu.Options.Close();
+            yield return Menus(menu);
+            if (_tour)
+            {
+                yield return Tour(menu);
+                yield break;
+            }
+
             menu.NewRunButton.onClick.Invoke();
             yield return WaitForScene(SceneNames.Arena);
             yield return Realtime(1f);
@@ -110,6 +148,7 @@ namespace ProjectNexus.Diagnostics
             var combatShot = 0;
             var intermissionShot = false;
             var pauseShot = false;
+            var damageShot = false;
             var bossShot = false;
             var shieldShot = false;
             var measured = false;
@@ -136,6 +175,12 @@ namespace ProjectNexus.Diagnostics
                     {
                         stallCheck = simulated + StallInterval;
                         NoteStall(run, simulated);
+                    }
+
+                    if (!_god && !_idle && !damageShot && run.PlayerHealth.Health.Fraction < 0.95f)
+                    {
+                        damageShot = true;
+                        yield return Shot("04_damage");
                     }
 
                     var wanted = wave == 1 ? 1 : wave == 4 ? 2 : wave == 7 ? 3 : 0;
@@ -211,6 +256,29 @@ namespace ProjectNexus.Diagnostics
             var expected = _idle ? GameState.GameOver : GameState.Victory;
             var ok = clean && _errors.Count == 0 && (!_idle && !_god || run.State == expected);
             Finish(ok ? "PASS" : "FAIL");
+        }
+
+        private IEnumerator Menus(MainMenuController menu)
+        {
+            menu.CreditsButton.onClick.Invoke();
+            yield return Realtime(0.6f);
+            yield return Shot("02_credits");
+            menu.CreditsBackButton.onClick.Invoke();
+            menu.OptionsButton.onClick.Invoke();
+            yield return Settings(menu.Options, "02_settings");
+            menu.Options.Close();
+            yield return Realtime(0.6f);
+        }
+
+        private IEnumerator Settings(OptionsPanel options, string prefix)
+        {
+            var names = new[] { "controls", "video", "audio", "interface" };
+            for (var i = 0; i < options.TabCount; i++)
+            {
+                options.ShowTab(i);
+                yield return Realtime(0.5f);
+                yield return Shot($"{prefix}_{names[i]}");
+            }
         }
 
         /// <summary>Records who is still standing when a wave drags on, so a stuck run can be diagnosed.</summary>

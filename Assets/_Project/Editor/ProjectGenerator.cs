@@ -22,6 +22,8 @@ namespace ProjectNexus.EditorTools
             var content = GameContent.Build();
             AudioBuilder.Build();
             PrefabBuilder.BuildEnemies(content);
+            UiThemeBuilder.Build();
+            UiBuilder.BuildOptionsPrefab();
             MenuBuilder.BuildBootstrap(BootstrapPath);
             MenuBuilder.BuildMainMenu(MainMenuPath);
             ArenaBuilder.Build(ArenaPath);

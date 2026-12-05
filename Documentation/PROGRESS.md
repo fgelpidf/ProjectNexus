@@ -16,6 +16,33 @@
 | M7 Art & Polish | PARZIALE / BLOCKED | 2026-12-04 | Rifinitura procedurale fatta. Il gate "nessun placeholder evidente" NON è soddisfatto: mancano modelli, rig e animazioni finali |
 | M8 QA, Optimization, Release | PARZIALE | 2026-12-04 | Test, build release, smoke e documenti fatti. Smoke manuale, profiling e PC senza Unity: NOT VERIFIED |
 
+## Interfaccia unificata (2026-12-05, branch `feature/ui-hud-redesign`)
+
+**Stato:** UI-1…UI-6 implementate e verificate in automatico. Prova manuale con mouse, tastiera e audio: NOT VERIFIED. Lavoro non committato.
+
+| Verifica (2026-12-05, macchina indicata in Environment) | Risultato | Baseline prima della UI |
+|---|---|---|
+| `.\Tools\Unity.ps1 -Task Generate` | OK | OK |
+| `.\Tools\Test-Unity.ps1 -TestPlatform EditMode` | 90/90 PASS | 63/63 |
+| `.\Tools\Test-Unity.ps1 -TestPlatform PlayMode` | 39/39 PASS | 28/28 |
+| `.\Tools\Build-Windows.ps1` | OK | OK |
+| `.\Tools\Smoke-Build.ps1 -Mode God -Width 2560 -Height 1440` | Victory wave 10, 153 kill, 0 errori | Victory |
+| `.\Tools\Smoke-Build.ps1 -Mode Normal -Width 2560 -Height 1440` | Victory wave 10 (letto nel report), danni 17, 0 errori | Victory |
+| `.\Tools\Smoke-Build.ps1 -Mode Idle -Width 2560 -Height 1440` | Game Over wave 1, 0 errori | Game Over |
+| `.\Tools\Smoke-Build.ps1 -Mode Tour` a 1920×1080, 2560×1440, 1680×1050 con interfaccia 80/100/130% | 9/9 PASS; screenshot guardati a campione su tutte le schermate. Dopo l'ultima correzione (marcatore bussola) rieseguiti solo 1680×1050 130% e 2560×1440 100% | — |
+
+Prestazioni (wave 9, 2560×1440 High, vsync off): media 117 fps e frame peggiore 11,1 ms (God), 115 fps e 12,9 ms (Normal), contro 108 fps e 16,1 ms della baseline God. Il numero di nemici durante il campione differisce (4 e 2 attivi a fine campione contro 8): indica assenza di regressioni evidenti, non un confronto alla pari. L'ultima esecuzione non ha raggiunto la soglia di campionamento. Profiler: NOT VERIFIED.
+
+Contenuti 3D: controller di animazione e prefab dei nemici riscritti dal generatore risultano identici a `HEAD` a meno degli ID interni; in `PF_Player` cambia solo un `rid` generato. Nella scena arena, confrontata durante il lavoro, differiscono solo oggetti e script di interfaccia. Nessuna proprietà o evento aggiunto al gameplay.
+
+NOT VERIFIED, con passi manuali sulla build `Builds\Windows\PROJECT-NEXUS.exe`:
+
+- 3840×2160: la finestra è limitata dal monitor a 2560×1440. Aprire il gioco su un monitor 4K e controllare menu, HUD e finestre.
+- Tastiera: nel menu e in pausa percorrere ogni schermata con frecce, Invio ed Esc; il focus deve restare visibile.
+- Mouse: hover e click su pulsanti, slider, selettori `< >`, interruttori e carte upgrade.
+- Impostazioni video: cambiare risoluzione, qualità e fullscreen, chiudere, riaprire il gioco.
+- Feel e audio: giocare una run, giudicando leggibilità in combattimento, intensità del flash di danno e suoni dell'interfaccia.
+
 ## HDRP — Fase 1 (2026-12-05, branch `feature/art-hdrp`)
 
 **Stato:** migrazione, pipeline asset, scena dimostrativa e checklist compilata. **In attesa dell'approvazione visiva.** La checklist (`14_VISUAL_QA_CHECKLIST.md`) contiene voci `FAIL` e `MISSING` (mani, robot realistici, fumo, console, spari): la qualità dei riferimenti non è raggiunta su quei punti. La grafica del gioco resta procedurale.

@@ -59,6 +59,21 @@ Le immagini in `GraphicExample/` (non versionate: sono screenshot di giochi comm
 - Non usare solo il colore: silhouette, animazione e audio devono duplicare l'informazione.
 - HUD pulito, leggibile e non eccessivamente invasivo.
 
+## Interfaccia (dal 2026-12-05)
+
+Bersaglio: `References/Visual/09_HUD_REDESIGN_TARGET.jpg`, solo come direzione: nessuna parte dell'immagine è usata nel gioco. La palette della UI è separata da quella 3D e vive in `UI_Theme.asset`:
+
+| Ruolo | HEX |
+|---|---|
+| Background | `#050B16` |
+| Cyan (struttura, focus) | `#13DFFF` |
+| Electric | `#168BFF` |
+| Magenta (salute, accento) | `#D946EF` |
+| Text / TextDim | `#EAF7FF` / `#8BA7BC` |
+| Success / Warning / Danger | `#36E6A0` / `#FFB547` / `#FF365D` |
+
+Font: Orbitron (titoli), Rajdhani (testo e numeri), Share Tech Mono (dati), Liberation Sans come ripiego. Pannelli 9-slice con angoli tagliati, cornice a visiera identica in HUD, menu e finestre. Nessun bloom sulla UI in overlay e nessun blur realtime: il bagliore è disegnato negli sprite.
+
 ## Uso dei riferimenti
 
 `References/Visual/` contiene immagini generate come concept reference. Non sono asset con topology, UV, rig, collision mesh o licenza di un marketplace. Servono come guida per mood, palette, silhouette e composizione.

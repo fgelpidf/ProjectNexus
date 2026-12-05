@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac216a2cffcee1d438a3d436db998544, type: 3}
+  m_Name: UI_Theme
+  m_EditorClassIdentifier: ProjectNexus.Runtime::ProjectNexus.UI.UiTheme
+  colors:
+    background: {r: 0.019607844, g: 0.043137256, b: 0.08627451, a: 1}
+    cyan: {r: 0.07450981, g: 0.8745098, b: 1, a: 1}
+    electric: {r: 0.08627451, g: 0.54509807, b: 1, a: 1}
+    magenta: {r: 0.8509804, g: 0.27450982, b: 0.9372549, a: 1}
+    text: {r: 0.91764706, g: 0.96862745, b: 1, a: 1}
+    textDim: {r: 0.54509807, g: 0.654902, b: 0.7372549, a: 1}
+    success: {r: 0.21176471, g: 0.9019608, b: 0.627451, a: 1}
+    warning: {r: 1, g: 0.70980394, b: 0.2784314, a: 1}
+    danger: {r: 1, g: 0.21176471, b: 0.3647059, a: 1}
+  fonts:
+    display: {fileID: 11400000, guid: 06bb97e7694a1b44785d66e4cde2f49f, type: 2}
+    strong: {fileID: 11400000, guid: dfa1ee1e9dc844f4bb7a995a7513d9dd, type: 2}
+    body: {fileID: 11400000, guid: 7bff6fd76c07a414fa75ec3e2ac81d3d, type: 2}
+    mono: {fileID: 11400000, guid: 7df7f3360717bfe4f874ff3ea89c37f9, type: 2}
+  sizes:
+    hero: 96
+    title: 52
+    heading: 28
+    body: 24
+    small: 20
+    caption: 16
+    button: 28
+    numberXL: 72
+    numberL: 40
+    data: 22
+  spacing:
+    xs: 4
+    s: 8
+    m: 16
+    l: 24
+    xl: 40
+    screenMargin: 48
+    frameInset: 14
+  motion:
+    fast: 0.12
+    normal: 0.28
+    slow: 0.6
+    bannerSeconds: 2.2
+    feedSeconds: 2.6
+    counterSeconds: 0.9
+    glitchSeconds: 0.45
+    slideDistance: 28
+    ease:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  sprites:
+    white: {fileID: 21300000, guid: c5805bd76472c024bb8dd537340bbe66, type: 3}
+    panelFill: {fileID: 21300000, guid: 096f78435ece59d4d85cfeca57f8a8ef, type: 3}
+    panelLine: {fileID: 21300000, guid: 400c1e85f3164db4589587fcbad4261a, type: 3}
+    panelGlow: {fileID: 21300000, guid: cacf2378d6368fd4094c40ba17db6da5, type: 3}
+    chipFill: {fileID: 21300000, guid: c991c266b6719274f82f8f9e3d9628d5, type: 3}
+    chipLine: {fileID: 21300000, guid: f2a282d04ffa95b4d89120afc0c05bff, type: 3}
+    corner: {fileID: 21300000, guid: 0ff4101d645eb4249b3220b35d7a112d, type: 3}
+    edgeFade: {fileID: 21300000, guid: 064d2c75aa4e1464da92495caa14e6ca, type: 3}
+    softGlow: {fileID: 21300000, guid: 8ed1f9a582c50b94bb5ff7dd64968693, type: 3}
+    grid: {fileID: 21300000, guid: 6990386e91b72364cb11b46caae9a123, type: 3}
+    radarFace: {fileID: 21300000, guid: c0f46cdc8927cfa40a1a10199a89700b, type: 3}
+    radarSweep: {fileID: 21300000, guid: 2664aee5f67a687438ae3879dfb05742, type: 3}
+    ring: {fileID: 21300000, guid: 46683d7163e5e5441a4a518ae756eaa1, type: 3}
+    health: {fileID: 21300000, guid: e032e326857c84b40ac1b4c3caaffe49, type: 3}
+    shield: {fileID: 21300000, guid: 6e85ee58887044f45a42e6e0ab689bf5, type: 3}
+    diamond: {fileID: 21300000, guid: c3a7a5f5f311b304cb831f49d74bef32, type: 3}
+    diamondLine: {fileID: 21300000, guid: 49e16197c90693147b905cffb71baf1e, type: 3}
+    triangle: {fileID: 21300000, guid: 324cfd1bee521ad4982839ed8481f2eb, type: 3}
+    square: {fileID: 21300000, guid: 4f8f0943c75ddef46927b3371431f7ea, type: 3}
+    dot: {fileID: 21300000, guid: 63cc3fe55d20ebd4a8b4e84f441ae0a3, type: 3}
+    hexagon: {fileID: 21300000, guid: 6a9c1a8e32ee27e4189f2a38cf96cf0c, type: 3}
+    cross: {fileID: 21300000, guid: 793f11e72ad625149a93e38d3540179c, type: 3}
+    lockIcon: {fileID: 21300000, guid: 4c88039f180580d40852393320b5269b, type: 3}
+    chevron: {fileID: 21300000, guid: f0f16d8061f6ef0408c595ce092d2b0b, type: 3}
+    warning: {fileID: 21300000, guid: da8f8de3bbdcb854d847e171d51b6801, type: 3}
+    rifle: {fileID: 21300000, guid: 5bc3dfd209e27c443be155cbcbc8a1af, type: 3}
+    shotgun: {fileID: 21300000, guid: cd9232e98142d2243b3d87d36d2ec2ca, type: 3}
+    energy: {fileID: 21300000, guid: 9e7b5e1f8d3897c409be815cc980d980, type: 3}
+  panelAlpha: 0.74
+  lineAlpha: 0.55
+  glowAlpha: 0.22
+  shadeAlpha: 0.8
+  criticalHealth: 0.35

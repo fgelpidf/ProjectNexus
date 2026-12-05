@@ -55,6 +55,7 @@ namespace ProjectNexus.EditorTools
                 case bool flag: property.boolValue = flag; break;
                 case string text: property.stringValue = text; break;
                 case Color color: property.colorValue = color; break;
+                case Vector2 vector: property.vector2Value = vector; break;
                 case Vector3 vector: property.vector3Value = vector; break;
                 case System.Array array:
                     property.arraySize = array.Length;

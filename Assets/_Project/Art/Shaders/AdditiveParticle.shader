@@ -6,6 +6,8 @@ Shader "ProjectNexus/AdditiveParticle"
     {
         [HDR] _BaseColor("Colour", Color) = (1, 1, 1, 1)
         _BaseMap("Texture", 2D) = "white" {}
+        // One adds light (sparks); OneMinusSrcAlpha covers what is behind (smoke).
+        [HideInInspector] _DstBlend("Destination blend", Float) = 1
     }
     SubShader
     {
@@ -14,7 +16,7 @@ Shader "ProjectNexus/AdditiveParticle"
         Pass
         {
             Tags { "LightMode" = "SRPDefaultUnlit" }
-            Blend SrcAlpha One
+            Blend SrcAlpha [_DstBlend]
             ZWrite Off
             Cull Off
 

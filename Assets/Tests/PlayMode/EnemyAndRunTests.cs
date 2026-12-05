@@ -102,6 +102,24 @@ namespace ProjectNexus.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator LethalProjectile_EndsTheRun_WithoutErrors()
+        {
+            Run.SkipCountdown();
+            yield return Until(() => Run.Factory.Active.Count > 0, 6f, "first enemy");
+            var shots = Find<ProjectileSystem>();
+            var chest = Player.transform.position + Vector3.up;
+            var ahead = Player.transform.forward;
+            // A second shot still in flight, which the end of the run clears in the middle of the same update.
+            shots.Fire(chest + Vector3.up * 2f, Vector3.up, 1f, 1f, null, Color.red);
+            shots.Fire(chest + ahead * 1.5f, -ahead, 20f, 1000f, null, Color.red);
+
+            yield return Until(() => Run.State == GameState.GameOver, 2f, "death by projectile");
+            yield return null;
+
+            Assert.AreEqual(0, shots.ActiveCount);
+        }
+
+        [UnityTest]
         public IEnumerator PlayerDeath_EndsInGameOver_AndRestartResetsEverything()
         {
             Run.SkipCountdown();

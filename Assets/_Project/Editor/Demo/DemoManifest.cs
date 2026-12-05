@@ -26,7 +26,7 @@ namespace ProjectNexus.EditorTools
                 Kit + "Wall_Simple_01.prefab", Kit + "Roof_02.prefab",
             },
             ["Props"] = new[] { Corridor + "Box1.prefab", Corridor + "Box3.prefab", Kit + "Fan_01.prefab" },
-            ["Weapon"] = new[] { "Assets/ThirdParty/EasyFpsArt/Model_Animations_Textures/main character/FPS_Character.fbx" },
+            ["Weapon"] = new[] { "Assets/ThirdParty/ScarRifle/Prefabs/WEAPON/AR/SCAR_L/AR_SCARL.3.prefab" },
             ["Hands"] = new[] { "Assets/ThirdParty/EasyFpsArt/Model_Animations_Textures/main character/FPS_Character.fbx" },
             ["Robot"] = new[]
             {

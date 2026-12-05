@@ -53,7 +53,8 @@ namespace ProjectNexus.Combat
             if (deltaTime <= 0f)
                 return;
 
-            for (var i = _active.Count - 1; i >= 0; i--)
+            // A hit can end the run, and ending the run clears the list while it is being walked.
+            for (var i = _active.Count - 1; i >= 0; i = Mathf.Min(i, _active.Count) - 1)
             {
                 var shot = _active[i];
                 shot.Remaining -= deltaTime;
@@ -63,11 +64,12 @@ namespace ProjectNexus.Combat
                 if (Physics.SphereCast(position, _radius, step.normalized, out var hit, step.magnitude,
                         GameLayers.EnemyShotMask, QueryTriggerInteraction.Ignore))
                 {
-                    if (Hitbox.TryResolve(hit.collider, out var target, out _))
-                        target.ApplyDamage(new DamageInfo(shot.Damage, shot.Source, DamageType.Energy, hit.point));
                     if (_effects != null)
                         _effects.Impact(hit.point, hit.normal, shot.Color);
+                    var damage = new DamageInfo(shot.Damage, shot.Source, DamageType.Energy, hit.point);
                     Release(i);
+                    if (Hitbox.TryResolve(hit.collider, out var target, out _))
+                        target.ApplyDamage(damage);
                     continue;
                 }
 

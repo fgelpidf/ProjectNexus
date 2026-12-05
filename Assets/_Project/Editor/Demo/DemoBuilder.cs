@@ -291,12 +291,16 @@ namespace ProjectNexus.EditorTools
             pass.view = view;
 
             // Soft fill that travels with the camera, so gloves and receiver stay readable in dark corners.
-            var fill = LightingUtil.Point("ViewModelFill", Vector3.zero, new Color(0.85f, 0.9f, 1f), 260f, 1.3f);
+            var fill = LightingUtil.Point("ViewModelFill", Vector3.zero, new Color(0.95f, 0.93f, 0.9f), 420f, 1.3f);
             fill.transform.SetParent(camera.transform, false);
             fill.transform.localPosition = new Vector3(-0.25f, 0.15f, 0.15f);
 
+            var key = LightingUtil.Point("ViewModelKey", Vector3.zero, new Color(1f, 0.72f, 0.48f), 180f, 1.3f);
+            key.transform.SetParent(camera.transform, false);
+            key.transform.localPosition = new Vector3(0.6f, 0.2f, 0.45f);
+
             var instance = Spawn(rig, viewObject.transform);
-            instance.transform.SetLocalPositionAndRotation(new Vector3(0.06f, -1.6f, 0.2f), Quaternion.identity);
+            instance.transform.SetLocalPositionAndRotation(new Vector3(0.12f, -1.565f, 0.2f), Quaternion.identity);
             foreach (var child in instance.GetComponentsInChildren<Transform>(true))
                 child.gameObject.layer = GameplayBuilder.ViewModelLayer;
             foreach (var renderer in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -309,6 +313,13 @@ namespace ProjectNexus.EditorTools
 
             Retexture(instance, AssetDatabase.GetAssetPath(rig));
             Animate(instance, "AC_DemoHands", AssetDatabase.GetAssetPath(rig), "Character_Idle");
+            var rifle = Asset(slots, "Weapon", "/AR_SCARL.3.prefab");
+            if (rifle != null)
+                Rearm(instance, rifle, viewObject.transform);
+            // The sword arm has nothing to hold once the sword is gone and the rifle sits in the right hand.
+            var freeArm = instance.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "LeftShoulder");
+            if (freeArm != null)
+                freeArm.gameObject.AddComponent<CollapsedBone>().Apply();
             PrefabUtility.SaveAsPrefabAssetAndConnect(instance, $"{Prefabs}/PF_DemoViewModel.prefab", InteractionMode.AutomatedAction);
         }
 
@@ -321,7 +332,66 @@ namespace ProjectNexus.EditorTools
                 renderer.sharedMaterials = renderer.sharedMaterials
                     .Select(m => m == null ? m : AssetDatabase.LoadAssetAtPath<Material>($"{folder}/{m.name}.mat") ?? m)
                     .ToArray();
+                foreach (var material in renderer.sharedMaterials)
+                    Matte(material, 0.35f);
             }
+        }
+
+        // The hand pack's low-detail gun is hidden and the realistic rifle takes its place, riding the same bone.
+        private static void Rearm(GameObject hands, GameObject rifle, Transform view)
+        {
+            var packGun = hands.GetComponentsInChildren<Renderer>()
+                .Where(r => r.sharedMaterials.All(m => m != null && m.name == "Gun_Material"))
+                .ToArray();
+            if (packGun.Length == 0)
+                return;
+
+            var bounds = Posed(packGun[0]);
+            foreach (var renderer in packGun)
+                bounds.Encapsulate(Posed(renderer));
+            var anchor = packGun[0] is SkinnedMeshRenderer skin ? Dominant(skin) : packGun[0].transform.parent;
+
+            var weapon = Spawn(rifle, view);
+            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(weapon);
+            foreach (var child in weapon.GetComponentsInChildren<Transform>(true))
+                child.gameObject.layer = GameplayBuilder.ViewModelLayer;
+            weapon.transform.rotation = view.rotation * Quaternion.Euler(0f, -7f, 0f);
+            weapon.transform.position += bounds.center - Bounds(weapon).center;
+            weapon.transform.SetParent(anchor, true);
+            foreach (var renderer in packGun)
+                renderer.enabled = false;
+        }
+
+        private static Bounds Posed(Renderer renderer)
+        {
+            if (!(renderer is SkinnedMeshRenderer skin))
+                return renderer.bounds;
+
+            var mesh = new Mesh();
+            skin.BakeMesh(mesh, true);
+            var vertices = mesh.vertices;
+            var bounds = new Bounds(skin.transform.TransformPoint(vertices[0]), Vector3.zero);
+            foreach (var vertex in vertices)
+                bounds.Encapsulate(skin.transform.TransformPoint(vertex));
+            Object.DestroyImmediate(mesh);
+            return bounds;
+        }
+
+        private static Transform Dominant(SkinnedMeshRenderer skin) => skin.sharedMesh.boneWeights
+            .GroupBy(w => w.boneIndex0)
+            .OrderByDescending(g => g.Count())
+            .Select(g => skin.bones[g.Key])
+            .First();
+
+        // The converted specular materials come out lacquered; gloves and sleeves are matte.
+        private static void Matte(Material material, float smoothness)
+        {
+            if (material == null || material.name != "Hands_Material")
+                return;
+
+            material.SetFloat("_SmoothnessRemapMax", smoothness);
+            HDMaterial.ValidateMaterial(material);
+            EditorUtility.SetDirty(material);
         }
 
         private static void Lighting()

@@ -18,32 +18,32 @@
 
 ## HDRP — Fase 1 (2026-12-05, branch `feature/art-hdrp`)
 
-**Stato:** migrazione e pipeline asset completate; scena dimostrativa e checklist visiva **non iniziate**, in attesa degli asset (`13_ASSET_SHORTLIST.md`). La grafica del gioco resta procedurale: HDRP da solo non la rende simile ai riferimenti.
+**Stato:** migrazione, pipeline asset, scena dimostrativa e checklist compilata. **In attesa dell'approvazione visiva.** La checklist (`14_VISUAL_QA_CHECKLIST.md`) contiene voci `FAIL` e `MISSING` (mani, robot realistici, fumo, console, spari): la qualità dei riferimenti non è raggiunta su quei punti. La grafica del gioco resta procedurale.
 
 | Attività | Stato |
 |---|---|
 | 1–4 Migrazione HDRP | DONE |
 | 5 Documentazione | DONE |
-| 6 Pipeline di importazione | DONE (non ancora provata su un pacchetto reale) |
-| 7 Lista asset | DONE; download in attesa dell'utente |
-| 8 Scena dimostrativa | BLOCKED (asset) |
-| 9 Build demo, checklist, approvazione | BLOCKED (dipende da 8) |
+| 6 Pipeline di importazione | DONE (provata sui sei pacchetti gratuiti) |
+| 7 Lista asset e download | DONE |
+| 8 Scena dimostrativa | DONE con limiti (vedi checklist) |
+| 9 Build demo, checklist, approvazione | Build e checklist DONE; approvazione NOT VERIFIED |
 
-| Verifica | Risultato |
+| Verifica (2026-12-05, macchina indicata in Environment) | Risultato |
 |---|---|
-| `.\Tools\Unity.ps1 -Task Configure` / `Generate` | OK |
-| EditMode | 36/36 PASS |
-| PlayMode | 25/25 PASS |
+| `.\Tools\Test-Unity.ps1 -TestPlatform EditMode` | 52/52 PASS |
+| `.\Tools\Test-Unity.ps1 -TestPlatform PlayMode` | 26/26 PASS |
 | `.\Tools\Build-Windows.ps1` | OK |
-| Smoke Normal, High 1080p | Victory wave 10, 0 errori; wave 9, 11 nemici: media 156 fps, frame peggiore 7,2 ms |
-| Smoke Idle | Game Over, 0 errori |
-| Smoke God, `-Quality Low` | Victory, 0 errori; media 180 fps, frame peggiore 11,4 ms |
+| `.\Tools\Smoke-Build.ps1 -Mode God` | Victory wave 10, 0 errori; wave 9, 10 nemici: media 159 fps, frame peggiore 7,0 ms |
+| `.\Tools\Smoke-Build.ps1 -Mode Normal` | Il bot perde alla wave 10 (Game Over), 0 errori: vittoria a difficoltà normale non riconfermata in questa esecuzione |
+| `.\Tools\Smoke-Build.ps1 -Mode Idle` | Game Over, 0 errori |
+| `.\Tools\Capture-Demo.ps1` | PASS: 106–153 fps medi a 1080p High, 0 errori, 4 screenshot |
 
-Un primo smoke Normal (arena ancora troppo scura) è finito in Game Over alla wave 9. La riga `quality:` di `report.txt` è scritta prima di applicare il profilo e mostra High anche nei run Low.
+Corretto un errore preesistente trovato dallo smoke Normal: un proiettile nemico letale chiudeva la run, che svuotava la lista dei proiettili mentre `ProjectileSystem.Update` la percorreva (`ArgumentOutOfRangeException`). Test: `LethalProjectile_EndsTheRun_WithoutErrors`.
 
-NOT VERIFIED: partita manuale, audio, preset Medium e Ultra, arma contro il muro a diversi FOV provata a mano, Profiler, revisione del codice da un revisore indipendente.
+NOT VERIFIED: partita manuale, audio, movimento libero nella demo, preset Medium e Ultra, Profiler, revisione del codice da un revisore indipendente.
 
-Limiti noti: il preset Low non riduce più la risoluzione di rendering; tre shader Editor di ProBuilder danno errore senza URP; le particelle di polvere appaiono come quadratini; lo smoke Normal risulta PASS anche se finisce in Game Over.
+Limiti noti: il preset Low non riduce più la risoluzione di rendering; tre shader Editor di ProBuilder danno errore senza URP; le particelle di polvere appaiono come quadratini; lo smoke Normal può risultare PASS anche se finisce in Game Over. I pacchetti in `Assets/ThirdParty` non sono in Git: un clone deve riscaricarli (`ASSET_REGISTER.md`).
 
 ## Environment
 

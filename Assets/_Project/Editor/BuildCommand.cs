@@ -13,10 +13,6 @@ namespace ProjectNexus.EditorTools
     {
         public static void BuildWindows64()
         {
-            var projectRoot = Directory.GetParent(Application.dataPath)?.FullName;
-            if (string.IsNullOrWhiteSpace(projectRoot))
-                throw new InvalidOperationException("Unable to resolve Unity project root.");
-
             var scenes = EditorBuildSettings.scenes
                 .Where(scene => scene.enabled && !string.IsNullOrWhiteSpace(scene.path))
                 .Select(scene => scene.path)
@@ -26,9 +22,25 @@ namespace ProjectNexus.EditorTools
                 throw new InvalidOperationException(
                     "No enabled scenes in Build Settings. Add Bootstrap/MainMenu/Arena scenes before building.");
 
-            var outputDirectory = Path.Combine(projectRoot, "Builds", "Windows");
+            Player(scenes, "Windows", "PROJECT-NEXUS.exe");
+        }
+
+        /// <summary>Regenerates the cinematic demo scene and builds it as its own player, outside the game.</summary>
+        public static void BuildDemo()
+        {
+            DemoBuilder.Build();
+            Player(new[] { DemoBuilder.ScenePath }, "Demo", "NEXUS-DEMO.exe");
+        }
+
+        private static void Player(string[] scenes, string folder, string executable)
+        {
+            var projectRoot = Directory.GetParent(Application.dataPath)?.FullName;
+            if (string.IsNullOrWhiteSpace(projectRoot))
+                throw new InvalidOperationException("Unable to resolve Unity project root.");
+
+            var outputDirectory = Path.Combine(projectRoot, "Builds", folder);
             Directory.CreateDirectory(outputDirectory);
-            var outputPath = Path.Combine(outputDirectory, "PROJECT-NEXUS.exe");
+            var outputPath = Path.Combine(outputDirectory, executable);
 
             var options = new BuildPlayerOptions
             {

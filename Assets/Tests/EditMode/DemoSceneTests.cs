@@ -75,7 +75,8 @@ namespace ProjectNexus.Tests.EditMode
             var untextured = Object.FindObjectsByType<Renderer>()
                 .Where(r => r.gameObject.layer == GameplayBuilder.ViewModelLayer)
                 .SelectMany(r => r.sharedMaterials)
-                .Where(m => !AssetDatabase.GetAssetPath(m).EndsWith(".mat") || m.GetTexture("_BaseColorMap") == null)
+                .Where(m => !AssetDatabase.GetAssetPath(m).EndsWith(".mat")
+                    || m.shader.name == "HDRP/Lit" && m.GetTexture("_BaseColorMap") == null)
                 .Select(m => m.name)
                 .Distinct()
                 .ToList();
@@ -97,6 +98,56 @@ namespace ProjectNexus.Tests.EditMode
                 .ToList();
 
             Assert.IsEmpty(strays, string.Join(", ", strays));
+        }
+
+        [Test]
+        public void DemoViewModel_HoldsTheRealisticRifle_InPlaceOfTheHandPackGun()
+        {
+            DemoBuilder.Build(DemoManifest.Default, TempScene);
+            var held = Object.FindObjectsByType<Renderer>()
+                .Where(r => r.gameObject.layer == GameplayBuilder.ViewModelLayer && r.enabled)
+                .SelectMany(r => r.sharedMaterials)
+                .Select(AssetDatabase.GetAssetPath)
+                .ToList();
+            if (held.Count == 0)
+                Assert.Ignore("Hand assets are not on disk.");
+
+            Assert.IsTrue(held.Any(p => p.Contains("/ScarRifle/")), "rifle not held");
+            Assert.IsFalse(held.Any(p => p.EndsWith("Gun_Material.mat")), "pack gun still drawn");
+        }
+
+        [Test]
+        public void DemoViewModel_LeavesTheLowerLeftOfTheScreenClear_WhileIdling()
+        {
+            DemoBuilder.Build(DemoManifest.Default, TempScene);
+            var view = GameObject.Find("ViewModelCamera");
+            if (view == null)
+                Assert.Ignore("Hand assets are not on disk.");
+
+            var camera = view.GetComponent<UnityEngine.Camera>();
+            camera.aspect = 16f / 9f;
+            var hands = view.GetComponentInChildren<Animator>();
+            var clip = hands.runtimeAnimatorController.animationClips[0];
+            var placed = hands.transform.localPosition;
+            var intruders = 0;
+            foreach (var moment in new[] { 0f, 0.33f, 0.66f })
+            {
+                clip.SampleAnimation(hands.gameObject, clip.length * moment);
+                hands.transform.localPosition = placed;
+                foreach (var bone in hands.GetComponentsInChildren<CollapsedBone>())
+                    bone.Apply();
+                foreach (var skin in hands.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => r.enabled))
+                {
+                    var mesh = new Mesh();
+                    skin.BakeMesh(mesh, true);
+                    intruders += mesh.vertices
+                        .Select(v => camera.WorldToViewportPoint(skin.transform.TransformPoint(v)))
+                        .Count(p => p.z > camera.nearClipPlane && p.x > 0f && p.x < 0.4f && p.y > 0f && p.y < 0.35f);
+                    Object.DestroyImmediate(mesh);
+                }
+            }
+
+            Assert.AreEqual(0, intruders);
         }
 
         [Test]

@@ -1,6 +1,6 @@
 # 13 — Lista dei candidati gratuiti
 
-Pagine lette il 2026-12-05. "Verificato" significa letto sulla pagina del negozio; la qualità visiva non è stata valutata (nessun pacchetto scaricato). Licenza dei pacchetti Asset Store: Standard Unity Asset Store EULA.
+Pagine lette il 2026-12-05. "Verificato" significa letto sulla pagina del negozio; la qualità visiva è valutata in `14_VISUAL_QA_CHECKLIST.md`. Licenza dei pacchetti Asset Store: Standard Unity Asset Store EULA.
 
 ## Candidati da scaricare (gratuiti)
 
@@ -13,7 +13,7 @@ Pagine lette il 2026-12-05. "Verificato" significa letto sulla pagina del negozi
 | Mani + arma animate | [Easy FPS](https://assetstore.unity.com/packages/3d/characters/humanoids/sci-fi/easy-fps-73776) | Mario Haberle | 42,1 MB | 5.5.0 | NON VERIFICATO (nessuna tabella) | Del 2019; mani e arma animate secondo la pagina, qualità NON VERIFICATA; si importa solo l'arte, non gli script |
 | Robot | [Sentry Robot](https://assetstore.unity.com/packages/3d/characters/robots/sentry-robot-222899) | Tvtig | 5,6 MB | 2020.3.29 | Compatibile | Rig dichiarato, animazioni NON VERIFICATE; parola chiave "Cartoon" |
 
-Il 2026-12-05 le sei pagine risultano aggiunte all'account dell'utente; nessun `.unitypackage` è ancora presente su disco.
+Il 2026-12-05 le sei pagine risultano aggiunte all'account dell'utente; poi scaricati e importati (solo file grafici) lo stesso giorno.
 
 ## Materiali (CC0)
 
@@ -26,7 +26,7 @@ I singoli file verranno proposti con nome e dimensione prima di scaricarli.
 
 | Ruolo | Stato | Note |
 |---|---|---|
-| Mani in prima persona | `MISSING` | Candidato da valutare dopo il download: Easy FPS |
+| Mani in prima persona | `FAIL` | Importate da Easy FPS: nella demo reggono il fucile ma si vedono poco e non sono al livello dei riferimenti |
 | Robot umanoide realistico animato | `MISSING` | Quelli adatti trovati sono a pagamento (18–32 EUR) |
 | Fumo, scintille, fuoco | Da realizzare | [Particle Pack](https://assetstore.unity.com/packages/vfx/particles/particle-pack-127325) di Unity è gratuito ma la pagina non indica compatibilità HDRP: gli effetti verranno costruiti nel progetto |
 | Cavi, tubi, dettagli industriali | Parziale | Dal corridoio; il resto modellabile in Blender |

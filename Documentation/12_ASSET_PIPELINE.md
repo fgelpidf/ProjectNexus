@@ -16,6 +16,9 @@ Ogni candidato in `13_ASSET_SHORTLIST.md` riporta link, autore, licenza, prezzo,
 | CC0 | `Assets/_Project/Art/CC0/<raccolta>/` | Versionato, immagini in Git LFS |
 
 ## 4. Conversione
+- Da un `.unitypackage` si estraggono solo i file grafici con i rispettivi `.meta` (i GUID restano): niente script, scene demo o audio di terzi.
+- Menu `Project Nexus/Assets/Inventory`: rapporto di materiali, shader, modelli e clip in `Artifacts/AssetInventory.txt`.
+- `MaterialConverter.ConvertProject` porta i materiali non HDRP in `HDRP/Lit` (additivi in `ProjectNexus/AdditiveParticle`).
 - Materiali in `HDRP/Lit` (Edit > Rendering > Materials > Convert per materiali Built-in).
 - Mask map HDRP: R metallic, G AO, B detail mask, A smoothness (`MaskMapPacker`).
 - Albedo in sRGB; mask, roughness, metallic e AO in lineare; normal importate come Normal Map.

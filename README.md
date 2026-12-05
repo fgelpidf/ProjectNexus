@@ -77,4 +77,4 @@ Prova automatica della build (si apre e si chiude da sola; modalità `Normal`, `
 - `Documentation` — specifiche, ADR, stato di avanzamento.
 - `References/Visual` — solo riferimento artistico, mai usato nel gioco.
 
-Le istruzioni di preparazione dello starter kit restano in [START_HERE_IT.md](START_HERE_IT.md).
+I documenti superati (starter kit, piani conclusi) sono in [Documentation/Archive](Documentation/Archive/README.md), solo come storico.

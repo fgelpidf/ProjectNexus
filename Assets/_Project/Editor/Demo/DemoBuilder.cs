@@ -59,11 +59,11 @@ namespace ProjectNexus.EditorTools
 
             Lighting();
             if (!missing.Contains("Materials"))
-                DemoEffects.Surfaces();
+                ProjectEffects.Surfaces();
             if (!missing.Contains("Smoke"))
-                DemoEffects.Smoke();
+                ProjectEffects.Smoke();
             if (!missing.Contains("Sparks"))
-                DemoEffects.Sparks();
+                ProjectEffects.Sparks();
 
             AssetUtil.EnsureFolder(System.IO.Path.GetDirectoryName(scenePath)?.Replace('\\', '/'));
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -151,41 +151,7 @@ namespace ProjectNexus.EditorTools
                 Place(panel, root, new Vector3(-4.5f + i * 3f, 0f, RoomStart + 8.88f), Quaternion.Euler(0f, 90f, 0f), low);
             }
 
-            Weather();
-        }
-
-        // The kit ships as a clean white showroom: darker, rougher walls and blue strips bring it to the corridor's mood.
-        private static void Weather()
-        {
-            Tune("Diffuse_01", material =>
-            {
-                material.SetColor("_BaseColor", new Color(0.2f, 0.22f, 0.25f));
-                material.SetFloat("_SmoothnessRemapMax", 0.45f);
-            });
-            foreach (var neon in new[] { "Neon_01", "Neon_02", "Neon_03" })
-            {
-                Tune(neon, material =>
-                {
-                    // The kit authors emission as LDR colour times a physical intensity; both are replaced.
-                    material.SetFloat("_UseEmissiveIntensity", 0f);
-                    material.SetTexture("_EmissiveColorMap", null);
-                    material.SetTexture("_BaseColorMap", null);
-                    material.SetColor("_BaseColor", new Color(0.02f, 0.05f, 0.09f));
-                    material.SetColor("_EmissiveColor", new Color(0.1f, 0.55f, 1.4f));
-                    material.SetFloat("_EmissiveExposureWeight", 0f);
-                });
-            }
-        }
-
-        private static void Tune(string name, System.Action<Material> change)
-        {
-            var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/ThirdParty/ModularKit/Meshes/Materials/{name}.mat");
-            if (material == null)
-                return;
-
-            change(material);
-            HDMaterial.ValidateMaterial(material);
-            EditorUtility.SetDirty(material);
+            PackArt.WeatherKit();
         }
 
         private static void Props(IReadOnlyDictionary<string, string[]> slots)
@@ -299,99 +265,11 @@ namespace ProjectNexus.EditorTools
             key.transform.SetParent(camera.transform, false);
             key.transform.localPosition = new Vector3(0.6f, 0.2f, 0.45f);
 
-            var instance = Spawn(rig, viewObject.transform);
-            instance.transform.SetLocalPositionAndRotation(new Vector3(0.12f, -1.565f, 0.2f), Quaternion.identity);
-            foreach (var child in instance.GetComponentsInChildren<Transform>(true))
-                child.gameObject.layer = GameplayBuilder.ViewModelLayer;
-            foreach (var renderer in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                renderer.updateWhenOffscreen = true;
-            foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true))
-            {
-                if (renderer.sharedMaterials.All(m => m != null && m.name == "Sword_Material"))
-                    renderer.gameObject.SetActive(false);
-            }
-
-            Retexture(instance, AssetDatabase.GetAssetPath(rig));
-            Animate(instance, "AC_DemoHands", AssetDatabase.GetAssetPath(rig), "Character_Idle");
-            var rifle = Asset(slots, "Weapon", "/AR_SCARL.3.prefab");
-            if (rifle != null)
-                Rearm(instance, rifle, viewObject.transform);
-            // The sword arm has nothing to hold once the sword is gone and the rifle sits in the right hand.
-            var freeArm = instance.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "LeftShoulder");
-            if (freeArm != null)
-                freeArm.gameObject.AddComponent<CollapsedBone>().Apply();
+            var idle = PackArt.Clip(PackArt.HandsModel, "Character_Idle");
+            var instance = PackArt.Hands(viewObject.transform, idle, Loop("AC_DemoHands", idle),
+                Asset(slots, "Weapon", "/AR_SCARL.3.prefab"), viewObject.transform);
+            instance.transform.localPosition += new Vector3(0.12f, -1.565f, 0.2f);
             PrefabUtility.SaveAsPrefabAssetAndConnect(instance, $"{Prefabs}/PF_DemoViewModel.prefab", InteractionMode.AutomatedAction);
-        }
-
-        // The model file carries blank embedded materials; the textured ones sit in the folder next to it.
-        private static void Retexture(GameObject instance, string modelPath)
-        {
-            var folder = $"{System.IO.Path.GetDirectoryName(modelPath)?.Replace((char)92, '/')}/Materials";
-            foreach (var renderer in instance.GetComponentsInChildren<Renderer>(true))
-            {
-                renderer.sharedMaterials = renderer.sharedMaterials
-                    .Select(m => m == null ? m : AssetDatabase.LoadAssetAtPath<Material>($"{folder}/{m.name}.mat") ?? m)
-                    .ToArray();
-                foreach (var material in renderer.sharedMaterials)
-                    Matte(material, 0.35f);
-            }
-        }
-
-        // The hand pack's low-detail gun is hidden and the realistic rifle takes its place, riding the same bone.
-        private static void Rearm(GameObject hands, GameObject rifle, Transform view)
-        {
-            var packGun = hands.GetComponentsInChildren<Renderer>()
-                .Where(r => r.sharedMaterials.All(m => m != null && m.name == "Gun_Material"))
-                .ToArray();
-            if (packGun.Length == 0)
-                return;
-
-            var bounds = Posed(packGun[0]);
-            foreach (var renderer in packGun)
-                bounds.Encapsulate(Posed(renderer));
-            var anchor = packGun[0] is SkinnedMeshRenderer skin ? Dominant(skin) : packGun[0].transform.parent;
-
-            var weapon = Spawn(rifle, view);
-            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(weapon);
-            foreach (var child in weapon.GetComponentsInChildren<Transform>(true))
-                child.gameObject.layer = GameplayBuilder.ViewModelLayer;
-            weapon.transform.rotation = view.rotation * Quaternion.Euler(0f, -7f, 0f);
-            weapon.transform.position += bounds.center - Bounds(weapon).center;
-            weapon.transform.SetParent(anchor, true);
-            foreach (var renderer in packGun)
-                renderer.enabled = false;
-        }
-
-        private static Bounds Posed(Renderer renderer)
-        {
-            if (!(renderer is SkinnedMeshRenderer skin))
-                return renderer.bounds;
-
-            var mesh = new Mesh();
-            skin.BakeMesh(mesh, true);
-            var vertices = mesh.vertices;
-            var bounds = new Bounds(skin.transform.TransformPoint(vertices[0]), Vector3.zero);
-            foreach (var vertex in vertices)
-                bounds.Encapsulate(skin.transform.TransformPoint(vertex));
-            Object.DestroyImmediate(mesh);
-            return bounds;
-        }
-
-        private static Transform Dominant(SkinnedMeshRenderer skin) => skin.sharedMesh.boneWeights
-            .GroupBy(w => w.boneIndex0)
-            .OrderByDescending(g => g.Count())
-            .Select(g => skin.bones[g.Key])
-            .First();
-
-        // The converted specular materials come out lacquered; gloves and sleeves are matte.
-        private static void Matte(Material material, float smoothness)
-        {
-            if (material == null || material.name != "Hands_Material")
-                return;
-
-            material.SetFloat("_SmoothnessRemapMax", smoothness);
-            HDMaterial.ValidateMaterial(material);
-            EditorUtility.SetDirty(material);
         }
 
         private static void Lighting()
@@ -510,18 +388,12 @@ namespace ProjectNexus.EditorTools
         }
 
         // A looping controller owned by the project: pack clips are not all marked as looping.
-        private static void Animate(GameObject target, string name, string clipSource, string clipName)
+        private static AnimatorController Loop(string name, AnimationClip clip)
         {
-            var clip = AssetDatabase.LoadAllAssetsAtPath(clipSource).OfType<AnimationClip>()
-                .Where(c => !c.name.StartsWith("__preview__"))
-                .FirstOrDefault(c => c.name == clipName || c.name.Contains(clipName));
-            if (clip == null)
-            {
-                Debug.LogWarning($"[PROJECT NEXUS] Animation '{clipName}' not found in {clipSource}.");
-                return;
-            }
-
             var controller = AnimatorController.CreateAnimatorControllerAtPath($"{Prefabs}/{name}.controller");
+            if (clip == null)
+                return controller;
+
             var machine = controller.layers[0].stateMachine;
             var state = machine.AddState("Loop");
             state.motion = clip;
@@ -529,11 +401,19 @@ namespace ProjectNexus.EditorTools
             loop.hasExitTime = true;
             loop.exitTime = 1f;
             loop.duration = 0.05f;
+            return controller;
+        }
+
+        private static void Animate(GameObject target, string name, string clipSource, string clipName)
+        {
+            var clip = PackArt.Clip(clipSource, clipName);
+            if (clip == null)
+                return;
 
             var animator = target.GetComponentInChildren<Animator>();
             if (animator == null)
                 animator = target.AddComponent<Animator>();
-            animator.runtimeAnimatorController = controller;
+            animator.runtimeAnimatorController = Loop(name, clip);
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.applyRootMotion = false;
             // Poses the saved scene, so editor previews and the first frame match the running animation.

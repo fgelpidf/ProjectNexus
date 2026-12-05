@@ -24,6 +24,12 @@ Ogni candidato in `13_ASSET_SHORTLIST.md` riporta link, autore, licenza, prezzo,
 - Albedo in sRGB; mask, roughness, metallic e AO in lineare; normal importate come Normal Map.
 - 1 unità = 1 m; pivot alla base o sulla griglia modulare; collider semplici; LOD per props e nemici.
 
+## 4b. Uso nel gioco
+- `Editor/Skin/` veste l'arena, le armi e i nemici con i pacchetti durante `Generate`; senza `Assets/ThirdParty` i generatori producono l'aspetto a primitive.
+- Materiali e controller derivati stanno in `Assets/_Project/Art/Skin` e contengono solo riferimenti ai pacchetti.
+- Le animazioni da mandare in loop sono copie dei dati del pacchetto (`Art/Skin/AN_*.anim`): sono escluse da Git e `Generate` le ricrea.
+- Dopo un clone: riscaricare i pacchetti (`ASSET_REGISTER.md`), poi `.\Tools\Unity.ps1 -Task Generate`.
+
 ## 5. Regole automatiche
 - Suffissi texture: `_Albedo`, `_Normal`, `_Mask`, `_Roughness`, `_Metallic`, `_AO`, `_Hero`.
 - `ExternalTexturePostprocessor` (solo cartelle esterne): massimo 2048, 4096 per i nomi con `_Hero`, compressione HQ.

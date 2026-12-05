@@ -1,3 +1,5 @@
+> **ARCHIVIATO — solo riferimento storico.** Non eseguire queste istruzioni: vedi [l'indice dell'archivio](../README.md).
+
 # Prompt principale — avvio e sviluppo completo
 
 Copia questo prompt in Claude Code dalla radice del repository.

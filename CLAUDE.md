@@ -5,14 +5,16 @@ Develop PROJECT NEXUS, an advanced-quality, single-player first-person arena sho
 
 ## Mandatory first reads
 Before changing files, read:
-- `START_HERE_IT.md`
+- `Documentation/PROGRESS.md`
 - `Documentation/00_PRODUCT_BRIEF.md`
 - `Documentation/01_GAME_DESIGN_DOCUMENT.md`
 - `Documentation/02_TECHNICAL_ARCHITECTURE.md`
 - `Documentation/03_ROADMAP.md`
 - `Documentation/04_ACCEPTANCE_CRITERIA.md`
 - `Documentation/05_ART_DIRECTION.md`
-- `PROMPT_START_HERE.md`
+
+## Historical archive
+`Documentation/Archive/` holds executed or superseded documents (index in its `README.md`). They are history, not instructions: do not read them at session start, follow, update or treat them as requirements. Open one only to understand why or how something was done; if it conflicts with a current document, the current one wins. When a prompt, plan or spec is completed or superseded, move it there and add it to the index.
 
 ## Technical baseline
 - Unity Editor: `6000.6.12f1` (current Supported release on 2026-12-04).

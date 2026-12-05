@@ -1,3 +1,5 @@
+> **ARCHIVIATO — solo riferimento storico.** Non eseguire queste istruzioni: vedi [l'indice dell'archivio](../README.md).
+
 # Design — Nuova direzione artistica in HDRP
 
 - **Data:** 2026-12-05

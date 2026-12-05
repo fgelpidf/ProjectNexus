@@ -39,3 +39,6 @@ Assets/ThirdParty/*
 !Assets/ThirdParty/.gitkeep
 # Plan execution scratch
 .superpowers/
+# Animation data copied out of Asset Store packs by the generators (PackArt.Looping): rebuilt by Generate
+Assets/_Project/Art/Skin/AN_*.anim
+Assets/_Project/Art/Skin/AN_*.anim.meta

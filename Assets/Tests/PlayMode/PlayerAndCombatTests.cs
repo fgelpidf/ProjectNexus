@@ -198,7 +198,8 @@ namespace ProjectNexus.Tests.PlayMode
             yield return Seconds(1f);
 
             var previous = health.Current;
-            AimAt(_target.transform.position + new Vector3(0f, 1.72f, -0.5f));
+            // The marked core: its height depends on the body the enemy wears.
+            AimAt(_target.GetComponentsInChildren<SphereCollider>().First(c => c.name == "Hitbox_WeakPoint").transform.position);
             Input.PressFire();
             Input.FireHeld = true;
             yield return null;
@@ -233,6 +234,37 @@ namespace ProjectNexus.Tests.PlayMode
             Input.FireHeld = true;
             yield return Seconds(0.4f);
             Assert.AreEqual(_target.Health.Health.Max, _target.Health.Health.Current, "The west pillar is in the way");
+        }
+
+        [UnityTest]
+        public IEnumerator Autopilot_KeepsShooting_AfterSwitchingToTheAutomaticRifle()
+        {
+            IsolateFromWaves();
+            Player.Teleport(new Vector3(-8f, 0.05f, -24f));
+            Run.PlayerHealth.Invulnerable = true;
+            _target = Run.Factory.Spawn(Enemy(EnemyRole.Gunner), new Vector3(-8f, 0f, -12f), Quaternion.Euler(0f, 180f, 0f));
+            // The pilot ignores enemies that are still materialising: freeze the dummy only once it is up.
+            for (var i = 0; i < 600 && _target.State == EnemyState.Spawning; i++)
+                yield return null;
+            _target.enabled = false;
+            _target.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+            Run.Weapons.UnlockForWave(10);
+            Assert.IsTrue(Run.Weapons.Select(1));
+            yield return Seconds(1f);
+
+            var rifle = Run.Weapons.Weapons[0].Ammo;
+            var before = rifle.Magazine + rifle.Reserve;
+            var pilot = new ProjectNexus.Diagnostics.SmokeAutopilot(Run);
+            Player.Input = pilot;
+            var until = Time.time + 2f;
+            while (Time.time < until)
+            {
+                pilot.Think();
+                yield return null;
+            }
+
+            Assert.AreEqual(0, Run.Weapons.CurrentIndex, "At 12 m the pilot picks the rifle");
+            Assert.Less(rifle.Magazine + rifle.Reserve, before, "The pilot must release and pull the trigger again");
         }
 
         [UnityTest]

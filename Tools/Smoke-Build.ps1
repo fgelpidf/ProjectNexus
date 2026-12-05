@@ -4,7 +4,9 @@ param(
     [string]$Mode = 'God',
     [ValidateSet('Low', 'Medium', 'High', 'Ultra')]
     [string]$Quality,
-    [int]$TimeoutSeconds = 480
+    [int]$TimeoutSeconds = 480,
+    [int]$Width = 1920,
+    [int]$Height = 1080
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +18,7 @@ $output = Join-Path $ProjectRoot "Artifacts/Smoke/$Mode$Quality"
 if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 
-$playerArgs = @('-screen-fullscreen', '0', '-screen-width', '1920', '-screen-height', '1080',
+$playerArgs = @('-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height",
     '-nexusSmoke', "`"$output`"", '-logFile', "`"$(Join-Path $output 'player.log')`"")
 if ($Quality) { $playerArgs += @('-nexusQuality', [array]::IndexOf(@('Low', 'Medium', 'High', 'Ultra'), $Quality)) }
 if ($Mode -eq 'God') { $playerArgs += '-nexusGod' }

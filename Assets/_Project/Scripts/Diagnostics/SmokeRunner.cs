@@ -21,6 +21,7 @@ namespace ProjectNexus.Diagnostics
     {
         private const float SimulatedStep = 1f / 30f;
         private const float SimulatedTimeLimit = 1500f;
+        private const float StallInterval = 90f;
 
         private readonly StringBuilder _report = new StringBuilder();
         private readonly List<string> _errors = new List<string>();
@@ -105,6 +106,7 @@ namespace ProjectNexus.Diagnostics
             Time.captureDeltaTime = SimulatedStep;
             var simulated = 0f;
             var wave = 0;
+            var stallCheck = StallInterval;
             var combatShot = 0;
             var intermissionShot = false;
             var pauseShot = false;
@@ -124,11 +126,18 @@ namespace ProjectNexus.Diagnostics
                 if (run.Waves.WaveNumber != wave)
                 {
                     wave = run.Waves.WaveNumber;
+                    stallCheck = simulated + StallInterval;
                     Note($"wave {wave} started at {simulated:0}s sim, health {run.PlayerHealth.Health.Current:0}, score {run.Score.Score}");
                 }
 
                 if (run.State == GameState.WaveActive)
                 {
+                    if (!_idle && simulated >= stallCheck)
+                    {
+                        stallCheck = simulated + StallInterval;
+                        NoteStall(run, simulated);
+                    }
+
                     var wanted = wave == 1 ? 1 : wave == 4 ? 2 : wave == 7 ? 3 : 0;
                     if (wanted > combatShot && run.Factory.Active.Count >= 3)
                     {
@@ -202,6 +211,29 @@ namespace ProjectNexus.Diagnostics
             var expected = _idle ? GameState.GameOver : GameState.Victory;
             var ok = clean && _errors.Count == 0 && (!_idle && !_god || run.State == expected);
             Finish(ok ? "PASS" : "FAIL");
+        }
+
+        /// <summary>Records who is still standing when a wave drags on, so a stuck run can be diagnosed.</summary>
+        private void NoteStall(RunController run, float simulated)
+        {
+            var player = run.Player.transform.position;
+            var eye = run.Player.Camera.transform.position;
+            var weapon = run.Weapons.Current;
+            Note($"long wave at {simulated:0}s: {run.Factory.Active.Count} active, player {player:F1}, weapon {run.Weapons.CurrentIndex} ammo {weapon.Ammo.Magazine}/{weapon.Ammo.Reserve}, kills {run.Score.Kills}");
+            foreach (var enemy in run.Factory.Active)
+            {
+                var weak = enemy.transform.position + Vector3.up;
+                foreach (var hitbox in enemy.GetComponentsInChildren<Combat.Hitbox>())
+                {
+                    if (!hitbox.WeakPoint)
+                        continue;
+                    weak = hitbox.transform.position;
+                    break;
+                }
+
+                var blocked = Physics.Linecast(eye, weak, GameLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
+                Note($"  {enemy.Definition.role} {enemy.State} at {enemy.transform.position:F1}, health {enemy.Health.Health.Current:0}/{enemy.Health.Health.Max:0}, shielded {enemy.Health.Shielded}, weak point {(blocked ? "hidden" : "visible")} {Vector3.Distance(eye, weak):0.0} m");
+            }
         }
 
         private IEnumerator Measure(SmokeAutopilot pilot, RunController run)

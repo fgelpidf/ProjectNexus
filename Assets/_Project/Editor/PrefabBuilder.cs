@@ -7,7 +7,10 @@ using M = ProjectNexus.EditorTools.MaterialLibrary;
 
 namespace ProjectNexus.EditorTools
 {
-    /// <summary>Generates the enemy, projectile and shield node prefabs from primitives.</summary>
+    /// <summary>
+    /// Generates the enemy, projectile and shield node prefabs. Enemies wear the pack robots when those are on disk
+    /// and fall back to primitive bodies otherwise.
+    /// </summary>
     public static class PrefabBuilder
     {
         private const string Folder = "Assets/_Project/Prefabs";
@@ -92,6 +95,31 @@ namespace ProjectNexus.EditorTools
             public void Weak(Vector3 center, float radius) =>
                 Colliders.Add(Shapes.SphereHitbox(Root.transform, "Hitbox_WeakPoint", center, radius, true));
 
+            public Animator Animator;
+
+            /// <summary>
+            /// Wears a robot and derives the body hitbox from its silhouette. Weak points sit on the robot's visible
+            /// cores, stand proud of the front face and are marked by a glowing lens.
+            /// </summary>
+            public void Wear(RobotSkin.Robot robot, params (float height, float radius)[] weakPoints)
+            {
+                Plates.AddRange(robot.Renderers);
+                Animator = robot.Animator;
+                var size = robot.Bounds.size;
+                var height = robot.Bounds.max.y;
+                var depth = Mathf.Min(size.z * 0.6f, size.x * 0.65f);
+                Body(new Vector3(0f, height / 2f, 0f), new Vector3(size.x * 0.82f, height, depth));
+                foreach (var (y, radius) in weakPoints)
+                    Spot(new Vector3(0f, y, depth / 2f + radius * 0.4f), radius);
+            }
+
+            private void Spot(Vector3 centre, float radius)
+            {
+                Weak(centre, radius);
+                Core("Core", PrimitiveType.Sphere, centre + Vector3.forward * radius * 0.35f,
+                    new Vector3(radius * 0.75f, radius * 0.75f, radius * 0.35f));
+            }
+
             public EnemyBrain Save(float radius, float height, Vector3 eye, Vector3 muzzle, GameObject shield = null)
             {
                 var agent = Root.AddComponent<NavMeshAgent>();
@@ -107,6 +135,8 @@ namespace ProjectNexus.EditorTools
                 AssetUtil.Set(visuals, "_plates", Plates.ToArray());
                 if (shield != null)
                     AssetUtil.Set(visuals, "_shield", shield);
+                if (Animator != null)
+                    AssetUtil.Set(visuals, "_animator", Animator);
                 var brain = Root.AddComponent<EnemyBrain>();
                 AssetUtil.Set(brain, "_visuals", visuals);
                 AssetUtil.Set(brain, "_eye", Shapes.Node(Root.transform, "Eye", eye));
@@ -125,6 +155,12 @@ namespace ProjectNexus.EditorTools
         private static EnemyBrain BuildRusher()
         {
             var rig = new Rig("PF_Enemy_Rusher");
+            if (PackArt.Available)
+            {
+                rig.Wear(RobotSkin.Mech(rig.Model, "Rusher", 1.35f, new Color(1f, 0.72f, 0.65f)), (0.7f, 0.2f), (1.02f, 0.13f));
+                return rig.Finish(rig.Save(0.4f, 1.4f, new Vector3(0f, 1.15f, 0.2f), new Vector3(0f, 0.9f, 0.6f)));
+            }
+
             var plate = M.Lit("MAT_Enemy_Rusher", new Color(0.36f, 0.16f, 0.17f), 0.65f, 0.4f);
             rig.Plate("Torso", PrimitiveType.Cube, new Vector3(0f, 0.75f, 0f), new Vector3(0.75f, 0.5f, 0.85f), plate, new Vector3(18f, 0f, 0f));
             rig.Plate("Head", PrimitiveType.Cube, new Vector3(0f, 1.12f, 0.25f), new Vector3(0.38f, 0.26f, 0.4f), plate);
@@ -145,6 +181,12 @@ namespace ProjectNexus.EditorTools
         private static EnemyBrain BuildGunner()
         {
             var rig = new Rig("PF_Enemy_Gunner");
+            if (PackArt.Available)
+            {
+                rig.Wear(RobotSkin.Sentry(rig.Model, "Gunner", 2f, new Color(0.85f, 0.92f, 1f)), (1.72f, 0.22f));
+                return rig.Finish(rig.Save(0.45f, 2f, new Vector3(0f, 1.82f, 0.1f), new Vector3(0f, 1.35f, 0.98f)));
+            }
+
             var plate = M.Lit("MAT_Enemy_Gunner", new Color(0.27f, 0.31f, 0.38f), 0.65f, 0.45f);
             rig.Plate("Torso", PrimitiveType.Capsule, new Vector3(0f, 1.2f, 0f), new Vector3(0.65f, 0.45f, 0.5f), plate);
             rig.Plate("Head", PrimitiveType.Cube, new Vector3(0f, 1.82f, 0f), new Vector3(0.34f, 0.28f, 0.34f), plate);
@@ -166,6 +208,12 @@ namespace ProjectNexus.EditorTools
         private static EnemyBrain BuildHeavy()
         {
             var rig = new Rig("PF_Enemy_Heavy");
+            if (PackArt.Available)
+            {
+                rig.Wear(RobotSkin.Mech(rig.Model, "Heavy", 2.4f, new Color(0.82f, 0.78f, 0.55f)), (1.25f, 0.32f));
+                return rig.Finish(rig.Save(0.8f, 2.7f, new Vector3(0f, 2.45f, 0.2f), new Vector3(0f, 1.5f, 0.95f)));
+            }
+
             var plate = M.Lit("MAT_Enemy_Heavy", new Color(0.34f, 0.29f, 0.2f), 0.7f, 0.35f);
             rig.Plate("Torso", PrimitiveType.Cube, new Vector3(0f, 1.7f, 0f), new Vector3(1.55f, 1.25f, 0.95f), plate);
             rig.Plate("Head", PrimitiveType.Cube, new Vector3(0f, 2.46f, 0.15f), new Vector3(0.45f, 0.28f, 0.45f), M.Trim);
@@ -186,6 +234,12 @@ namespace ProjectNexus.EditorTools
         private static EnemyBrain BuildWarden(WardenDefinition mechanics, ShieldNode node)
         {
             var rig = new Rig("PF_Enemy_Warden");
+            if (PackArt.Available)
+            {
+                rig.Wear(RobotSkin.Mech(rig.Model, "Warden", 3.5f, new Color(0.7f, 0.5f, 1f)), (1.82f, 0.42f), (2.65f, 0.34f));
+                return FinishWarden(rig, mechanics, node, new Vector3(0f, 3.2f, 0.8f), new Vector3(0f, 2.1f, 1.5f), new Vector3(6.2f, 5.4f, 6.2f));
+            }
+
             var plate = M.Lit("MAT_Enemy_Warden", new Color(0.24f, 0.14f, 0.34f), 0.75f, 0.5f);
             rig.Plate("Waist", PrimitiveType.Cylinder, new Vector3(0f, 1.7f, 0f), new Vector3(0.9f, 0.45f, 0.9f), M.Trim);
             rig.Plate("Torso", PrimitiveType.Cube, new Vector3(0f, 2.75f, 0f), new Vector3(1.8f, 1.5f, 1.05f), plate);
@@ -205,10 +259,16 @@ namespace ProjectNexus.EditorTools
             rig.Weak(new Vector3(0f, 2.75f, 0.55f), 0.42f);
             rig.Weak(new Vector3(0f, 3.9f, 0.1f), 0.42f);
 
-            var shield = Shapes.Part(rig.Root.transform, "Shield", PrimitiveType.Sphere, new Vector3(0f, 2.3f, 0f),
-                new Vector3(4.4f, 5f, 4.4f), Additive("MAT_Shield", new Color(0.1f, 0.65f, 1f, 0.22f)));
+            return FinishWarden(rig, mechanics, node, new Vector3(0f, 3.8f, 0.5f), new Vector3(0f, 2.4f, 1.4f), new Vector3(4.4f, 5f, 4.4f));
+        }
+
+        private static EnemyBrain FinishWarden(Rig rig, WardenDefinition mechanics, ShieldNode node, Vector3 eye,
+            Vector3 muzzle, Vector3 shieldSize)
+        {
+            var shield = Shapes.Part(rig.Root.transform, "Shield", PrimitiveType.Sphere, new Vector3(0f, shieldSize.y * 0.46f, 0f),
+                shieldSize, Additive("MAT_Shield", new Color(0.1f, 0.65f, 1f, 0.22f)));
             shield.SetActive(false);
-            var brain = rig.Save(1f, 3.8f, new Vector3(0f, 3.8f, 0.5f), new Vector3(0f, 2.4f, 1.4f), shield);
+            var brain = rig.Save(1f, 3.8f, eye, muzzle, shield);
             var controller = rig.Root.AddComponent<WardenController>();
             AssetUtil.Set(controller, "_definition", mechanics);
             AssetUtil.Set(controller, "_nodePrefab", node);

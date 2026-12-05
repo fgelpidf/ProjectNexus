@@ -36,6 +36,18 @@ namespace ProjectNexus.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Rusher_WalksOnScreen_WhileItChases()
+        {
+            yield return Stage();
+            var rusher = Run.Factory.Spawn(Enemy(EnemyRole.Rusher), new Vector3(-8f, 0f, -10f), Quaternion.Euler(0f, 180f, 0f));
+            var animator = rusher.GetComponentInChildren<Animator>();
+            if (animator == null)
+                Assert.Ignore("Third-party packs are not on disk: primitive enemies have no animator.");
+
+            yield return Until(() => animator.GetCurrentAnimatorStateInfo(0).IsName("Walk"), 4f, "walk animation");
+        }
+
+        [UnityTest]
         public IEnumerator Rusher_CanBeDodgedDuringTheTelegraph()
         {
             yield return Stage();

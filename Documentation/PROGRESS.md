@@ -88,7 +88,7 @@ Lo smoke è un autopilota che usa le armi reali tramite `IPlayerInput` (mira mol
 - Nessun gamepad e nessuna rimappatura dei tasti (i comandi sono spiegati nella schermata Options).
 - Modificare i default in `GameContent` non aggiorna gli asset dati già creati: si modificano dall'Inspector (o si cancella l'asset prima di rigenerare). Lo stesso vale per il profilo di post-processing `VOL_Arena`.
 - La build contiene `PROJECT-NEXUS_BackUpThisFolder_ButDontShipItWithYourGame`: non va distribuita.
-- Nulla è ancora committato su Git. I file `.wav` sono destinati a Git LFS (filtri già configurati su questa macchina).
+- I file `.wav` sono destinati a Git LFS (filtri già configurati su questa macchina).
 
 ## Prossimi passi
 
@@ -98,6 +98,7 @@ Lo smoke è un autopilota che usa le armi reali tramite `IPlayerInput` (mira mol
 
 ## Change log
 
+- 2026-12-05: documenti superati (starter kit, design e piano HDRP Fase 1) spostati in `Documentation/Archive/`.
 - 2026-12-05: passaggio a HDRP, pipeline di importazione asset.
 - 2026-12-04: starter kit iniziale.
 - 2026-12-04: implementazione M0–M6, rifinitura procedurale M7, test, build Windows e documentazione (0.1.0).

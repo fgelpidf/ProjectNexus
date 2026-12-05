@@ -2,7 +2,7 @@
 
 The manifest is aligned with Unity Editor `6000.6.12f1` as of 2026-12-04:
 
-- URP `17.6.0` (core package line for Unity 6000.6)
+- HDRP `17.6.0` (core package line for Unity 6000.6, see `Documentation/DECISIONS/ADR-003-HDRP.md`)
 - Input System `1.20.1`
 - AI Navigation `2.0.17`
 - ProBuilder `6.1.4`

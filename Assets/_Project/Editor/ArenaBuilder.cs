@@ -26,6 +26,8 @@ namespace ProjectNexus.EditorTools
             var gates = BuildSpawnGates(geometry);
             BuildLighting();
             ArenaDressing.Build();
+            if (PackArt.Available)
+                ArenaSkin.Apply(geometry);
             BakeNavMesh(geometry.gameObject);
 
             // Asset references are loaded after NewScene, which unloads anything unused.

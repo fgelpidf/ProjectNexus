@@ -25,6 +25,9 @@ namespace ProjectNexus.Diagnostics
         private float _nextSwitch;
         private float _strafe = 1f;
         private float _strafeTimer;
+        private const float DryTriggerLimit = 0.5f;
+        private int _lastMagazine;
+        private float _dryTrigger;
 
         public SmokeAutopilot(RunController run)
         {
@@ -92,6 +95,16 @@ namespace ProjectNexus.Diagnostics
 
             if (!visible || empty)
                 return;
+
+            // A trigger that stays held while nothing comes out is waiting to be released, as after a weapon switch.
+            var quiet = wasFiring && !weapon.IsReloading && weapon.Ammo.Magazine == _lastMagazine;
+            _dryTrigger = quiet ? _dryTrigger + Time.deltaTime : 0f;
+            _lastMagazine = weapon.Ammo.Magazine;
+            if (_dryTrigger > DryTriggerLimit)
+            {
+                _dryTrigger = 0f;
+                return;
+            }
 
             var automatic = weapon.Definition.automatic;
             FireHeld = automatic || !wasFiring;

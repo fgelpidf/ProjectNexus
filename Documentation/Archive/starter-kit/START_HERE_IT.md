@@ -1,3 +1,5 @@
+> **ARCHIVIATO — solo riferimento storico.** Non eseguire queste istruzioni: vedi [l'indice dell'archivio](../README.md).
+
 # Parti da qui
 
 ## 1. Installazione

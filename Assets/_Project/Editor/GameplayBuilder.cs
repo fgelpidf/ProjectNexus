@@ -21,6 +21,7 @@ namespace ProjectNexus.EditorTools
         public const int ViewModelLayer = 12;
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/PF_Player.prefab";
         private const string VolumePath = "Assets/_Project/Settings/VOL_ArenaHD.asset";
+        private const string CinematicVolumePath = "Assets/_Project/Settings/VOL_ArenaNexus.asset";
 
         public static void Build(Transform[] gates, SoundLibrary library, GameContent content)
         {
@@ -118,7 +119,8 @@ namespace ProjectNexus.EditorTools
             root.transform.position = position;
             var isHealth = definition.kind == PickupKind.Health;
             var glow = isHealth ? M.GlowCyan : M.GlowAmber;
-            Shapes.Part(root.transform, "Pad", PrimitiveType.Cylinder, new Vector3(0f, 0.04f, 0f), new Vector3(1.4f, 0.03f, 1.4f), M.Trim);
+            var pad = PackArt.Available ? M.Lit("MAT_PickupPad", new Color(0.05f, 0.07f, 0.09f), 0.8f, 0.6f) : M.Trim;
+            Shapes.Part(root.transform, "Pad", PrimitiveType.Cylinder, new Vector3(0f, 0.04f, 0f), new Vector3(1.4f, 0.03f, 1.4f), pad);
             var model = Shapes.Node(root.transform, "Model", new Vector3(0f, 0.9f, 0f));
             if (isHealth)
             {
@@ -128,7 +130,11 @@ namespace ProjectNexus.EditorTools
             }
             else
             {
-                Shapes.Part(model, "Crate", PrimitiveType.Cube, Vector3.zero, new Vector3(0.55f, 0.3f, 0.35f), M.Cover);
+                if (PackArt.Available)
+                    PackArt.Fill(PackArt.Load(PackArt.Corridor + "Box1.prefab"), model,
+                        new Bounds(model.position, new Vector3(0.6f, 0.34f, 0.45f)));
+                else
+                    Shapes.Part(model, "Crate", PrimitiveType.Cube, Vector3.zero, new Vector3(0.55f, 0.3f, 0.35f), M.Cover);
                 for (var i = -1; i <= 1; i++)
                     Shapes.Part(model, "Round", PrimitiveType.Capsule, new Vector3(i * 0.16f, 0.28f, 0f), new Vector3(0.1f, 0.14f, 0.1f), glow);
             }
@@ -181,10 +187,9 @@ namespace ProjectNexus.EditorTools
             pass.layer = 1 << ViewModelLayer;
             pass.view = viewCamera;
 
-            var views = new[]
-            {
-                BuildRifle(viewObject.transform), BuildShotgun(viewObject.transform), BuildEnergyRifle(viewObject.transform),
-            };
+            var views = PackArt.Available
+                ? SkinnedViews(cameraObject.transform, viewObject.transform)
+                : new[] { BuildRifle(viewObject.transform), BuildShotgun(viewObject.transform), BuildEnergyRifle(viewObject.transform) };
 
             var input = root.AddComponent<PlayerInputReader>();
             var controller = root.AddComponent<PlayerController>();
@@ -203,6 +208,17 @@ namespace ProjectNexus.EditorTools
                 throw new System.InvalidOperationException("Player prefab could not be saved.");
             root.transform.SetPositionAndRotation(new Vector3(0f, 0.05f, -28f), Quaternion.identity);
             return root;
+        }
+
+        private static WeaponView[] SkinnedViews(Transform camera, Transform viewCamera)
+        {
+            WeaponSkin.Lights(camera);
+            return new[]
+            {
+                WeaponSkin.Build(viewCamera, "View_AssaultRifle", WeaponSkin.Gun.Assault, new Color(3f, 1.9f, 0.8f), 0.05f, 3f),
+                WeaponSkin.Build(viewCamera, "View_Shotgun", WeaponSkin.Gun.Shotgun, new Color(3.2f, 1.6f, 0.5f), 0.12f, 9f),
+                WeaponSkin.Build(viewCamera, "View_EnergyRifle", WeaponSkin.Gun.Energy, new Color(1.8f, 0.8f, 3.4f), 0.08f, 6f),
+            };
         }
 
         private static WeaponView BuildRifle(Transform parent)
@@ -291,6 +307,12 @@ namespace ProjectNexus.EditorTools
 
         private static void BuildPostProcessing()
         {
+            if (PackArt.Available)
+            {
+                Place(CinematicProfile());
+                return;
+            }
+
             var profile = LightingUtil.Volume(VolumePath);
             if (profile.components.Count == 0)
             {
@@ -332,9 +354,66 @@ namespace ProjectNexus.EditorTools
                 AssetDatabase.SaveAssets();
             }
 
+            Place(profile);
+        }
+
+        private static void Place(VolumeProfile profile)
+        {
             var volume = new GameObject("PostProcessing").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
+        }
+
+        // The demo's grade, with thinner fog and more ambient fill so enemies read at arena distances.
+        private static VolumeProfile CinematicProfile()
+        {
+            var profile = LightingUtil.Volume(CinematicVolumePath);
+            if (profile.components.Count > 0)
+                return profile;
+
+            var exposure = LightingUtil.Add<Exposure>(profile);
+            exposure.mode.Override(ExposureMode.Fixed);
+            exposure.fixedExposure.Override(LightingUtil.Exposure);
+            var environment = LightingUtil.Add<VisualEnvironment>(profile);
+            environment.skyType.Override((int)SkyType.Gradient);
+            var sky = LightingUtil.Add<GradientSky>(profile);
+            sky.top.Override(new Color(0.17f, 0.22f, 0.31f));
+            sky.middle.Override(new Color(0.16f, 0.18f, 0.23f));
+            sky.bottom.Override(new Color(0.12f, 0.11f, 0.11f));
+            sky.skyIntensityMode.Override(SkyIntensityMode.Exposure);
+            sky.exposure.Override(LightingUtil.Exposure + 0.25f);
+            var fog = LightingUtil.Add<Fog>(profile);
+            fog.enabled.Override(true);
+            fog.enableVolumetricFog.Override(true);
+            fog.meanFreePath.Override(48f);
+            fog.baseHeight.Override(0f);
+            fog.maximumHeight.Override(14f);
+            fog.albedo.Override(new Color(0.62f, 0.66f, 0.74f));
+            fog.depthExtent.Override(70f);
+            var occlusion = LightingUtil.Add<ScreenSpaceAmbientOcclusion>(profile);
+            occlusion.intensity.Override(1.4f);
+            occlusion.radius.Override(1.2f);
+            LightingUtil.Add<ScreenSpaceReflection>(profile).enabled.Override(true);
+            LightingUtil.Add<ContactShadows>(profile).enable.Override(true);
+            LightingUtil.Add<HDShadowSettings>(profile).maxShadowDistance.Override(60f);
+            var bloom = LightingUtil.Add<Bloom>(profile);
+            bloom.intensity.Override(0.26f);
+            bloom.scatter.Override(0.65f);
+            LightingUtil.Add<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+            var color = LightingUtil.Add<ColorAdjustments>(profile);
+            color.postExposure.Override(0.2f);
+            color.contrast.Override(14f);
+            color.saturation.Override(6f);
+            var split = LightingUtil.Add<SplitToning>(profile);
+            split.shadows.Override(new Color(0.4f, 0.49f, 0.6f));
+            split.highlights.Override(new Color(0.61f, 0.52f, 0.43f));
+            var vignette = LightingUtil.Add<Vignette>(profile);
+            vignette.intensity.Override(0.24f);
+            vignette.smoothness.Override(0.45f);
+            LightingUtil.Add<FilmGrain>(profile).intensity.Override(0.1f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
     }
 }

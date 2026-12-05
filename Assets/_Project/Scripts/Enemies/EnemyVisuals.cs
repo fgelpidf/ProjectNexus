@@ -9,9 +9,15 @@ namespace ProjectNexus.Enemies
         [SerializeField] private Renderer[] _cores;
         [SerializeField] private Renderer[] _plates;
         [SerializeField] private GameObject _shield;
+        [SerializeField] private Animator _animator;
 
         private static readonly int Emission = Shader.PropertyToID("_EmissiveColor");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int Speed = Animator.StringToHash("Speed");
+        private static readonly int Pace = Animator.StringToHash("Pace");
+
+        // Planar speed at which the walk clips play at their authored rate.
+        private const float StrideSpeed = 3f;
 
         private MaterialPropertyBlock _block;
         private Color[] _plateColors;
@@ -57,7 +63,17 @@ namespace ProjectNexus.Enemies
 
         public void SetPresence(float amount) => _presence = Mathf.Clamp01(amount);
         public void SetTelegraph(float amount) => _telegraph = Mathf.Clamp01(amount);
-        public void SetSpeed(float speed) => _speed = speed;
+
+        public void SetSpeed(float speed)
+        {
+            _speed = speed;
+            if (_animator == null || !_animator.isActiveAndEnabled)
+                return;
+
+            _animator.SetFloat(Speed, speed);
+            _animator.SetFloat(Pace, Mathf.Clamp(speed / StrideSpeed, 0f, 2f));
+        }
+
         public void SetVulnerable(bool vulnerable) => _vulnerable = vulnerable;
         public void Flash() => _flash = 1f;
 

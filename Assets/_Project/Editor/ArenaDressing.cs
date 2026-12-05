@@ -134,7 +134,10 @@ namespace ProjectNexus.EditorTools
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(55f, 11f, 55f);
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = PrefabBuilder.Additive("MAT_Dust", new Color(0.8f, 0.9f, 1f, 0.6f));
+            var dust = PrefabBuilder.Additive("MAT_Dust", new Color(0.8f, 0.9f, 1f, 0.6f));
+            // A soft disc keeps the motes from reading as little squares.
+            dust.SetTexture("_BaseMap", ProjectEffects.Disc());
+            renderer.sharedMaterial = dust;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 

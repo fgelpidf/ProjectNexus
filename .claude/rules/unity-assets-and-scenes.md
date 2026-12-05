@@ -13,4 +13,4 @@ paths:
 - Use prefixes documented in `Documentation/02_TECHNICAL_ARCHITECTURE.md`.
 - Never overwrite user-authored assets without inspection.
 - Keep concept art in `References/Visual`; do not import it as a production texture by default.
-- For external assets, record source URL, license, author, version, URP compatibility and modifications in `Documentation/ASSET_REGISTER.md`.
+- For external assets, record source URL, license, author, version, HDRP compatibility and modifications in `Documentation/ASSET_REGISTER.md`.

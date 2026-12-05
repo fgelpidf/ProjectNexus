@@ -1,7 +1,12 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
+using ProjectNexus.Core;
 using ProjectNexus.Enemies;
+using ProjectNexus.Save;
+using ProjectNexus.World;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.TestTools;
 
 namespace ProjectNexus.Tests.PlayMode
@@ -26,6 +31,27 @@ namespace ProjectNexus.Tests.PlayMode
             Input.Move = Vector2.zero;
             Input.SprintHeld = false;
             yield return Seconds(0.3f);
+        }
+
+        private static ViewModelPass WeaponPass() =>
+            Find<CustomPassVolume>().customPasses.OfType<ViewModelPass>().Single();
+
+        [UnityTest]
+        public IEnumerator ViewModel_IsDrawnByCustomPass_WithoutSecondCamera()
+        {
+            yield return null;
+            Assert.AreEqual(1, Camera.allCamerasCount);
+            Assert.AreEqual(1 << 12, WeaponPass().layer.value);
+        }
+
+        [UnityTest]
+        public IEnumerator ViewModel_FieldOfView_IsIndependentFromOptionsFov()
+        {
+            var settings = new GameSettings { fieldOfView = 100f };
+            Player.ApplySettings(settings);
+            yield return null;
+            Assert.AreEqual(55f, WeaponPass().fieldOfView);
+            Assert.AreEqual(55f, WeaponPass().view.fieldOfView, 0.01f);
         }
 
         [UnityTest]

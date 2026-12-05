@@ -2,7 +2,11 @@
 
 ## Identità visiva
 
-Dark sci-fi industriale, arena ad alta leggibilità, dettagli meccanici credibili e accenti emissivi usati per guidare il giocatore. La palette non deve trasformare tutto in neon: la luce emissiva è un accento, mentre superfici e silhouette restano leggibili.
+FPS sci-fi realistico: corridoi industriali futuristici, metallo usurato, dettagli meccanici credibili, fumo, scintille, armi dettagliate e nemici robotici. Il contrasto principale è **blu elettrico contro arancio**; l'emissivo guida il giocatore senza trasformare tutto in neon.
+
+## Riferimenti
+
+Le immagini in `GraphicExample/` (non versionate: sono screenshot di giochi commerciali) sono il bersaglio di qualità. Guida: 1, 2, 5, 6. L'immagine 3, più stilizzata, vale solo per la composizione; la 4 per scintille, fuoco ed emissivi sui robot.
 
 ## Palette guida
 
@@ -11,8 +15,10 @@ Dark sci-fi industriale, arena ad alta leggibilità, dettagli meccanici credibil
 | Background/ombra | Midnight Navy | `#071321` |
 | Strutture | Gunmetal | `#182632` |
 | Metallo freddo | Steel | `#52616C` |
-| Primary emissive | Cyan | `#00C8FF` |
-| Secondary emissive | Violet | `#8A42FF` |
+| Luce primaria fredda | Electric Blue | `#1E7BFF` |
+| Luce primaria calda | Industrial Orange | `#FF7A1A` |
+| UI / energia | Cyan | `#00C8FF` |
+| Energy rifle | Violet | `#8A42FF` |
 | Alert/damage | Red | `#FF3E4D` |
 | Text/highlight | Ice | `#EAF4F8` |
 | Caution | Amber | `#F5A623` |
@@ -25,13 +31,13 @@ Dark sci-fi industriale, arena ad alta leggibilità, dettagli meccanici credibil
 - Emission map solo su segnaletica, reactor, weapon energy, warning lights.
 - Evitare emissive e bloom eccessivi che cancellano i dettagli.
 
-## Illuminazione URP
+## Illuminazione HDRP
 
-- Mix di luci baked e realtime con budget controllato.
-- Volume/post-processing: Bloom contenuto, Color Adjustments, Tonemapping e Vignette leggera.
-- Volumetria/nebbia solo con tecnica URP compatibile e testata; non dare per scontato che l'effetto HDRP sia disponibile.
-- Probe e reflection per metalli dove necessario.
-- Le luci gameplay-critical devono restare leggibili anche a quality preset medio.
+- Luci in unità fisiche con esposizione fissa (`LightingUtil.Exposure`, EV100 6,7).
+- Area e spot light con ombre realtime; budget controllato. Reflection probe per i metalli.
+- Volume: volumetric fog con volumi locali, SSAO, SSR, contact shadows, bloom contenuto, tonemapping ACES, color grading, vignette leggera.
+- Nessun ray tracing o path tracing.
+- Le luci critiche per il gameplay restano leggibili anche in preset Low (senza SSR e contact shadows).
 
 ## Silhouette nemici
 

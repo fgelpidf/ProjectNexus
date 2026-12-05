@@ -48,13 +48,13 @@ Procedi per milestone M0–M8 definite in `Documentation/03_ROADMAP.md`. Non svi
 
 ## Limiti asset
 
-Le immagini in `References/Visual/` sono concept reference, non risorse 3D pronte. In prima fase usa primitive/ProBuilder per livelli, capsule/mesh placeholder per nemici e armi, materiali creati nel progetto e VFX procedurali. Per asset esterni controlla licenza, provenienza, compatibilità URP e diritti d'uso; non acquistare né integrare asset a pagamento senza consenso.
+Le immagini in `References/Visual/` sono concept reference, non risorse 3D pronte. In prima fase usa primitive/ProBuilder per livelli, capsule/mesh placeholder per nemici e armi, materiali creati nel progetto e VFX procedurali. Per asset esterni controlla licenza, provenienza, compatibilità HDRP e diritti d'uso; non acquistare né integrare asset a pagamento senza consenso.
 
 ## Prima consegna
 
 Parti da M0 — Project Foundation:
 - verifica il progetto Unity e i package;
-- configura URP, Input System (New), build target Windows e qualità di base;
+- configura HDRP (ADR-003), Input System (New), build target Windows e qualità di base;
 - crea struttura/assembly definitions coerenti;
 - crea il comando Editor `ProjectNexus.Editor.BuildCommand.BuildWindows64` se non esiste;
 - crea scene bootstrap, menu, arena graybox e le registra nelle Build Settings;

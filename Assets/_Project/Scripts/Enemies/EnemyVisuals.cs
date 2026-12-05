@@ -10,7 +10,7 @@ namespace ProjectNexus.Enemies
         [SerializeField] private Renderer[] _plates;
         [SerializeField] private GameObject _shield;
 
-        private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        private static readonly int Emission = Shader.PropertyToID("_EmissiveColor");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         private MaterialPropertyBlock _block;

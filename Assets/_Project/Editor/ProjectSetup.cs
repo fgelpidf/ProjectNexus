@@ -1,28 +1,28 @@
+using System.Reflection;
 using ProjectNexus.Core;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace ProjectNexus.EditorTools
 {
     /// <summary>
-    /// Idempotent project configuration: player settings, layers, URP and quality levels.
+    /// Idempotent project configuration: player settings, layers, HDRP and quality levels.
     /// The TextMesh Pro essential resources are imported by Tools/Unity.ps1 via -importPackage.
     /// </summary>
     public static class ProjectSetup
     {
         private const string SettingsFolder = "Assets/_Project/Settings";
-        private const string PostProcessDataPath =
-            "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
 
-        private static readonly (string name, float renderScale, int msaa, int shadowMap, float shadowDistance, bool hdr)[] Tiers =
+        // Screen-space reflections and contact shadows are dropped only on Low.
+        private static readonly (string name, bool reflections, int shadowMap)[] Tiers =
         {
-            ("Low", 0.75f, 1, 512, 25f, false),
-            ("Medium", 0.9f, 2, 1024, 40f, true),
-            ("High", 1f, 4, 2048, 60f, true),
-            ("Ultra", 1f, 4, 4096, 90f, true),
+            ("Low", false, 512),
+            ("Medium", true, 1024),
+            ("High", true, 2048),
+            ("Ultra", true, 4096),
         };
 
         [MenuItem("Project Nexus/Setup/Configure Project")]
@@ -69,50 +69,50 @@ namespace ProjectNexus.EditorTools
         private static void ConfigureRenderPipeline()
         {
             AssetUtil.EnsureFolder(SettingsFolder);
-            var renderer = LoadOrCreateRenderer($"{SettingsFolder}/URP_Renderer.asset");
-            var pipelines = new UniversalRenderPipelineAsset[Tiers.Length];
+            var pipelines = new HDRenderPipelineAsset[Tiers.Length];
 
             for (var i = 0; i < Tiers.Length; i++)
             {
                 var tier = Tiers[i];
-                var path = $"{SettingsFolder}/URP_{tier.name}.asset";
-                var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+                var path = $"{SettingsFolder}/HDRP_{tier.name}.asset";
+                var pipeline = AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>(path);
                 if (pipeline == null)
                 {
-                    pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                    pipeline = ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
                     AssetDatabase.CreateAsset(pipeline, path);
                 }
 
-                pipeline.renderScale = tier.renderScale;
-                pipeline.msaaSampleCount = tier.msaa;
-                pipeline.shadowDistance = tier.shadowDistance;
-                pipeline.supportsHDR = tier.hdr;
-                var serialized = new SerializedObject(pipeline);
-                serialized.FindProperty("m_MainLightShadowmapResolution").intValue = tier.shadowMap;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                var settings = pipeline.currentPlatformRenderPipelineSettings;
+                settings.supportSSAO = true;
+                settings.supportVolumetrics = true;
+                settings.supportCustomPass = true;
+                settings.supportSSR = tier.reflections;
+                // The weapon pass draws Lit objects in forward while the scene stays deferred.
+                settings.supportedLitShaderMode = RenderPipelineSettings.SupportedLitShaderMode.Both;
+                settings.hdShadowInitParams.supportContactShadows = tier.reflections;
+                settings.hdShadowInitParams.maxDirectionalShadowMapResolution = tier.shadowMap;
+                settings.hdShadowInitParams.maxPunctualShadowMapResolution = tier.shadowMap;
+                settings.hdShadowInitParams.maxAreaShadowMapResolution = tier.shadowMap;
+                pipeline.currentPlatformRenderPipelineSettings = settings;
                 EditorUtility.SetDirty(pipeline);
                 pipelines[i] = pipeline;
             }
 
             GraphicsSettings.defaultRenderPipeline = pipelines[2];
+            EnsureGlobalSettings();
             ConfigureQualityLevels(pipelines);
         }
 
-        private static UniversalRendererData LoadOrCreateRenderer(string path)
+        // HDRP creates its global settings lazily and exposes no public way to force it.
+        private static void EnsureGlobalSettings()
         {
-            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
-            if (data != null)
-                return data;
-
-            data = ScriptableObject.CreateInstance<UniversalRendererData>();
-            data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(PostProcessDataPath);
-            AssetDatabase.CreateAsset(data, path);
-            ResourceReloader.ReloadAllNullIn(data, UniversalRenderPipelineAsset.packagePath);
-            EditorUtility.SetDirty(data);
-            return data;
+            var type = typeof(HDRenderPipelineAsset).Assembly.GetType("UnityEngine.Rendering.HighDefinition.HDRenderPipelineGlobalSettings");
+            var ensure = type?.GetMethod("Ensure", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+            if (ensure == null || ensure.Invoke(null, new object[] { true }) == null)
+                throw new System.InvalidOperationException("HDRP global settings could not be created.");
         }
 
-        private static void ConfigureQualityLevels(UniversalRenderPipelineAsset[] pipelines)
+        private static void ConfigureQualityLevels(HDRenderPipelineAsset[] pipelines)
         {
             var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
             var levels = quality.FindProperty("m_QualitySettings");

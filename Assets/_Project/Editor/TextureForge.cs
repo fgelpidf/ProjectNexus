@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace ProjectNexus.EditorTools
 {
@@ -29,7 +30,7 @@ namespace ProjectNexus.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Applies panel albedo and normal maps to a URP Lit material.</summary>
+        /// <summary>Applies panel albedo and normal maps to an HDRP Lit material.</summary>
         public static Material Panelled(Material material, string name, int columns, int rows, float wear)
         {
             var albedoPath = $"{Folder}/T_{name}_Albedo.png";
@@ -53,10 +54,10 @@ namespace ProjectNexus.EditorTools
                 importer.SaveAndReimport();
             }
 
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath));
-            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
-            material.SetFloat("_BumpScale", 0.9f);
-            material.EnableKeyword("_NORMALMAP");
+            material.SetTexture("_BaseColorMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath));
+            material.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
+            material.SetFloat("_NormalScale", 0.9f);
+            HDMaterial.ValidateMaterial(material);
             EditorUtility.SetDirty(material);
             return material;
         }

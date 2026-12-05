@@ -2,7 +2,7 @@
 
 | Rischio/domanda | Impatto | Trattamento |
 |---|---|---|
-| Pipeline rendering | URP vs HDRP influisce su shader/asset | Decisione iniziale URP; cambiare solo con ADR |
+| Pipeline rendering | HDRP è in manutenzione, senza nuove funzioni | Scelta registrata in ADR-003; rivalutare a ogni upgrade dell'Editor |
 | Hardware target minimo | influenza risoluzione, luci e VFX | Definire dopo primo profiling |
 | Asset art/animazioni | immagini concept non sono modelli/rig | graybox poi asset creati o licenziati |
 | AI pathfinding | NavMesh su catwalk/ostacoli può complicarsi | arena iniziale a un livello, testare pathfinding |

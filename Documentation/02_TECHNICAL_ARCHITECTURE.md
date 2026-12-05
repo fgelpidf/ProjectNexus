@@ -6,7 +6,7 @@
 |---|---|
 | Engine | Unity `6000.6.12f1` |
 | Language | C# supportato dal runtime/compilatore Unity |
-| Render pipeline | URP `17.6.0` |
+| Render pipeline | HDRP `17.6.0` (ADR-003) |
 | Input | Input System `1.20.1` |
 | Enemy navigation | AI Navigation `2.0.17` |
 | Level grayboxing | ProBuilder `6.1.4` |

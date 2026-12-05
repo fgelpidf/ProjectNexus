@@ -51,3 +51,9 @@
 - L'eseguibile avvia la scena corretta.
 - Non richiede Unity Editor installato sulla macchina di test.
 - Il test manuale smoke copre menu, gameplay, pause, morte, victory e uscita.
+
+## Qualità visiva
+
+- La checklist `14_VISUAL_QA_CHECKLIST.md` ha un esito e una prova per ogni voce.
+- Nessuna primitiva o asset provvisorio presentato come finale; ciò che manca è `MISSING`.
+- La direzione visiva si chiude solo con l'approvazione dell'utente sugli screenshot di un Player.

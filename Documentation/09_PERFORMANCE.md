@@ -2,7 +2,7 @@
 
 ## Target da fissare
 
-Obiettivo provvisorio: 60 FPS a 1920×1080 sul PC target da definire. Non dichiarare raggiunto il target finché non è stato misurato su hardware reale e con build Player, non solo in Editor.
+Obiettivo: almeno 60 FPS a 1920×1080, preset High, su Player con RTX 2080 SUPER (i7-9700KF, 32 GB). Non dichiarare raggiunto il target finché non è stato misurato su hardware reale e con build Player, non solo in Editor.
 
 ## Misurazione
 
@@ -26,3 +26,8 @@ Obiettivo provvisorio: 60 FPS a 1920×1080 sul PC target da definire. Non dichia
 ## Quality levels
 
 Prevedere Low / Medium / High / Ultra con risoluzione ombre, post-processing, render scale, texture quality e VFX density configurabili. Gameplay-critical effects devono restare visibili su preset ridotti.
+
+## HDRP
+
+- Low disattiva SSR e contact shadows; le ombre crescono da 512 a 4096 tra Low e Ultra.
+- Voci da profilare: volumetric fog, ombre punctual, SSR, trasparenze di fumo e scintille.

@@ -107,13 +107,8 @@ namespace ProjectNexus.EditorTools
                 Box(root, "ReactorStrut", rotation * new Vector3(0f, 7f, 1.55f), new Vector3(0.22f, 13.6f, 0.22f), M.Trim).transform.rotation = rotation;
             }
 
-            var glow = new GameObject("Reactor Pulse", typeof(Light)).GetComponent<Light>();
-            glow.transform.SetParent(root, false);
-            glow.transform.position = new Vector3(0f, 12f, 0f);
-            glow.type = LightType.Point;
-            glow.color = M.Cyan;
-            glow.range = 26f;
-            glow.intensity = 40f;
+            var glow = LightingUtil.Point("Reactor Pulse", new Vector3(0f, 12f, 0f), M.Cyan, 480000f, 26f);
+            glow.transform.SetParent(root, true);
             var motion = glow.gameObject.AddComponent<AmbientMotion>();
             AssetUtil.Set(motion, "_light", glow);
             AssetUtil.Set(motion, "_pulse", 0.35f);

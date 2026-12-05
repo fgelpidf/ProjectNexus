@@ -2,6 +2,8 @@
 param(
     [ValidateSet('God', 'Normal', 'Idle')]
     [string]$Mode = 'God',
+    [ValidateSet('Low', 'Medium', 'High', 'Ultra')]
+    [string]$Quality,
     [int]$TimeoutSeconds = 480
 )
 
@@ -10,12 +12,13 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $Player = Join-Path $ProjectRoot 'Builds/Windows/PROJECT-NEXUS.exe'
 if (-not (Test-Path -LiteralPath $Player)) { throw 'Build the player first: .\Tools\Build-Windows.ps1' }
 
-$output = Join-Path $ProjectRoot "Artifacts/Smoke/$Mode"
+$output = Join-Path $ProjectRoot "Artifacts/Smoke/$Mode$Quality"
 if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 
 $playerArgs = @('-screen-fullscreen', '0', '-screen-width', '1920', '-screen-height', '1080',
     '-nexusSmoke', "`"$output`"", '-logFile', "`"$(Join-Path $output 'player.log')`"")
+if ($Quality) { $playerArgs += @('-nexusQuality', [array]::IndexOf(@('Low', 'Medium', 'High', 'Ultra'), $Quality)) }
 if ($Mode -eq 'God') { $playerArgs += '-nexusGod' }
 if ($Mode -eq 'Idle') { $playerArgs += '-nexusIdle' }
 

@@ -1,7 +1,7 @@
 # PROJECT NEXUS — Claude Code Instructions
 
 ## Mission
-Develop PROJECT NEXUS, an advanced-quality, single-player first-person arena shooter for Windows x64 using Unity 6.6.12f1, C#, and URP. Work incrementally toward a playable, tested Windows build.
+Develop PROJECT NEXUS, an advanced-quality, single-player first-person arena shooter for Windows x64 using Unity 6.6.12f1, C#, and HDRP. Work incrementally toward a playable, tested Windows build.
 
 ## Mandatory first reads
 Before changing files, read:
@@ -16,7 +16,8 @@ Before changing files, read:
 
 ## Technical baseline
 - Unity Editor: `6000.6.12f1` (current Supported release on 2026-12-04).
-- Rendering: URP, not HDRP, unless a documented ADR changes this decision.
+- Rendering: HDRP 17.6.0 (`Documentation/DECISIONS/ADR-003-HDRP.md`); changing pipeline needs a new ADR.
+- Art direction and asset rules: `Documentation/05_ART_DIRECTION.md`, `12_ASSET_PIPELINE.md`, `14_VISUAL_QA_CHECKLIST.md`.
 - C#: use syntax and APIs supported by the selected Unity Editor/runtime profile; do not assume the latest standalone .NET runtime APIs are available inside Unity.
 - Packages: preserve the versions in `Packages/manifest.json` unless compatibility evidence requires a change.
 - Inputs: Unity Input System (New).

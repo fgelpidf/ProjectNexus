@@ -5,7 +5,6 @@ using ProjectNexus.EditorTools;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace ProjectNexus.Tests.EditMode
 {
@@ -24,12 +23,18 @@ namespace ProjectNexus.Tests.EditMode
         }
 
         [Test]
-        public void RenderPipeline_IsUrp_ForEveryQualityLevel()
+        public void RenderPipeline_IsHdrp_ForEveryQualityLevel()
         {
-            Assert.IsInstanceOf<UniversalRenderPipelineAsset>(GraphicsSettings.defaultRenderPipeline);
+            AssertHdrp(GraphicsSettings.defaultRenderPipeline);
             CollectionAssert.AreEqual(new[] { "Low", "Medium", "High", "Ultra" }, QualitySettings.names);
             for (var i = 0; i < QualitySettings.names.Length; i++)
-                Assert.IsInstanceOf<UniversalRenderPipelineAsset>(QualitySettings.GetRenderPipelineAssetAt(i));
+                AssertHdrp(QualitySettings.GetRenderPipelineAssetAt(i));
+        }
+
+        private static void AssertHdrp(RenderPipelineAsset asset)
+        {
+            Assert.IsNotNull(asset);
+            Assert.AreEqual("HDRenderPipelineAsset", asset.GetType().Name);
         }
 
         [Test]

@@ -1,5 +1,7 @@
 # 01 — Game Design Document (GDD)
 
+> Direzione artistica aggiornata il 2026-12-05 (HDRP, `05_ART_DIRECTION.md`). Il design di gioco non cambia.
+
 ## High concept
 
 **PROJECT NEXUS** — un operatore combatte per sopravvivere all'interno di un impianto energetico automatizzato in cui il sistema di sicurezza ha classificato ogni essere umano come intruso.

@@ -131,35 +131,18 @@ namespace ProjectNexus.EditorTools
 
         private static void BuildLighting()
         {
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.3f, 0.37f, 0.46f);
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = MaterialLibrary.Navy;
-            RenderSettings.fogDensity = 0.011f;
-
-            var sun = new GameObject("Key Light", typeof(Light)).GetComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.color = new Color(0.72f, 0.82f, 1f);
-            sun.intensity = 1.1f;
+            // Ambient light, fog and exposure come from the arena volume profile.
+            var sun = LightingUtil.Directional("Key Light", Quaternion.Euler(58f, -35f, 0f), new Color(0.72f, 0.82f, 1f), 1050f);
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(58f, -35f, 0f);
 
-            PointLight("Reactor Light", new Vector3(0f, 6f, -3.5f), MaterialLibrary.Cyan, 25f, 18f);
-            PointLight("Reactor Light Back", new Vector3(0f, 6f, 3.5f), MaterialLibrary.Cyan, 25f, 18f);
-            PointLight("West Light", new Vector3(-23f, 7f, 0f), MaterialLibrary.Violet, 35f, 20f);
-            PointLight("East Light", new Vector3(23f, 7f, 0f), MaterialLibrary.Amber, 28f, 18f);
+            PointLight("Reactor Light", new Vector3(0f, 6f, -3.5f), MaterialLibrary.Cyan, 300000f, 18f);
+            PointLight("Reactor Light Back", new Vector3(0f, 6f, 3.5f), MaterialLibrary.Cyan, 300000f, 18f);
+            PointLight("West Light", new Vector3(-23f, 7f, 0f), MaterialLibrary.Violet, 420000f, 20f);
+            PointLight("East Light", new Vector3(23f, 7f, 0f), MaterialLibrary.Amber, 330000f, 18f);
         }
 
-        private static void PointLight(string name, Vector3 position, Color color, float intensity, float range)
-        {
-            var light = new GameObject(name, typeof(Light)).GetComponent<Light>();
-            light.type = LightType.Point;
-            light.color = color;
-            light.intensity = intensity;
-            light.range = range;
-            light.transform.position = position;
-        }
+        private static void PointLight(string name, Vector3 position, Color color, float lumen, float range) =>
+            LightingUtil.Point(name, position, color, lumen, range).shadows = LightShadows.Soft;
 
         private static void BakeNavMesh(GameObject root)
         {

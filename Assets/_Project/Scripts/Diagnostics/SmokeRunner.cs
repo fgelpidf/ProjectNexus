@@ -45,6 +45,9 @@ namespace ProjectNexus.Diagnostics
             if (File.Exists(profile))
                 File.Delete(profile);
             ProfileStore.OverridePath(profile);
+            var quality = Array.IndexOf(args, "-nexusQuality");
+            if (quality >= 0 && quality + 1 < args.Length && int.TryParse(args[quality + 1], out var level))
+                ProfileStore.SaveSettings(new GameSettings { qualityLevel = level });
             DontDestroyOnLoad(runner.gameObject);
         }
 

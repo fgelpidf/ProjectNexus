@@ -1,6 +1,6 @@
 # ADR-001 — Unity version and render pipeline
 
-- **Status:** Accepted
+- **Status:** Accepted; la scelta della render pipeline è superata da ADR-003
 - **Date:** 2026-12-04
 
 ## Context

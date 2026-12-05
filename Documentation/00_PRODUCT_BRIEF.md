@@ -19,6 +19,10 @@ PROJECT NEXUS è un FPS arena survival in terza? No: la visuale è **prima perso
 4. **Arena flow:** l'arena deve incentivare movimento, rotazione e uso delle coperture, non il campeggio in un angolo.
 5. **Scalable production:** prima graybox giocabile, poi asset artigianali/esterni verificati.
 
+## Direzione artistica
+
+FPS sci-fi realistico in HDRP: vedi `05_ART_DIRECTION.md`.
+
 ## Scope v1
 
 Incluso:

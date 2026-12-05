@@ -14,18 +14,8 @@ namespace ProjectNexus.EditorTools
 
         public static Material Additive(string name, Color color)
         {
-            var material = M.LoadOrCreate(name, "Universal Render Pipeline/Particles/Unlit");
+            var material = M.LoadOrCreate(name, "ProjectNexus/AdditiveParticle");
             material.SetColor("_BaseColor", color);
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 2f);
-            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
-            material.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
-            material.SetFloat("_ZWrite", 0f);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             EditorUtility.SetDirty(material);
             return material;
         }

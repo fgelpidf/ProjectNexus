@@ -1,9 +1,10 @@
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace ProjectNexus.EditorTools
 {
-    /// <summary>Project-created URP materials following the palette in Documentation/05_ART_DIRECTION.md.</summary>
+    /// <summary>Project-created HDRP materials following the palette in Documentation/05_ART_DIRECTION.md.</summary>
     public static class MaterialLibrary
     {
         private const string Folder = "Assets/_Project/Materials";
@@ -37,18 +38,20 @@ namespace ProjectNexus.EditorTools
 
         public static Material Lit(string name, Color baseColor, float metallic, float smoothness, Color? emission = null)
         {
-            var material = LoadOrCreate(name, "Universal Render Pipeline/Lit");
+            var material = LoadOrCreate(name, "HDRP/Lit");
             baseColor.a = 1f;
             material.SetColor("_BaseColor", baseColor);
             material.SetFloat("_Metallic", metallic);
             material.SetFloat("_Smoothness", smoothness);
             if (emission.HasValue)
             {
-                material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", emission.Value);
+                material.SetColor("_EmissiveColor", emission.Value);
+                // Glow strength stays independent of exposure, so palette values read the same everywhere.
+                material.SetFloat("_EmissiveExposureWeight", 0f);
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
 
+            HDMaterial.ValidateMaterial(material);
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -56,13 +59,17 @@ namespace ProjectNexus.EditorTools
         public static Material LoadOrCreate(string name, string shaderName)
         {
             var path = $"{Folder}/{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-
             var shader = Shader.Find(shaderName);
             if (shader == null)
-                throw new System.InvalidOperationException($"Shader '{shaderName}' not found. Is URP installed?");
+                throw new System.InvalidOperationException($"Shader '{shaderName}' not found. Is HDRP installed?");
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                if (material.shader != shader)
+                    material.shader = shader;
+                return material;
+            }
 
             AssetUtil.EnsureFolder(Folder);
             material = new Material(shader);

@@ -10,7 +10,7 @@
 - [x] Unity project opened and packages resolved
 - [x] Active Input Handling set to Input System Package (New)
 - [x] Windows x64 selected as target
-- [x] URP is assigned in Graphics and Quality settings
+- [x] HDRP is assigned in Graphics and Quality settings
 
 Do not commit local editor paths, authentication files, API keys, or credentials.
 

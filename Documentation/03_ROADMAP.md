@@ -3,7 +3,7 @@
 ## M0 — Project Foundation
 
 - Verificare Editor/package version e risolvere i pacchetti.
-- Configurare URP e Input System (New).
+- Configurare la render pipeline (HDRP dal 2026-12-05, ADR-003) e Input System (New).
 - Impostare Windows x64, Player Settings, qualità iniziale e gamma/color space.
 - Creare assembly definitions e struttura folder.
 - Creare scene Bootstrap, MainMenu e Arena.
@@ -76,7 +76,7 @@
 
 - Sostituire graybox con kit modulare coerente.
 - Modelli/rig/animazioni player-view e nemici.
-- Materiali PBR, decals, emissive, lighting e post-processing URP.
+- Materiali PBR, decals, emissive, lighting e post-processing HDRP.
 - VFX, audio finali, hit feel e animazioni.
 - LOD/culling/texture budgeting.
 

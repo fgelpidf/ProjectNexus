@@ -10,7 +10,7 @@ using ProjectNexus.World;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
+using UnityEngine.Rendering.HighDefinition;
 using M = ProjectNexus.EditorTools.MaterialLibrary;
 
 namespace ProjectNexus.EditorTools
@@ -20,7 +20,7 @@ namespace ProjectNexus.EditorTools
     {
         public const int ViewModelLayer = 12;
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/PF_Player.prefab";
-        private const string VolumePath = "Assets/_Project/Settings/VOL_Arena.asset";
+        private const string VolumePath = "Assets/_Project/Settings/VOL_ArenaHD.asset";
 
         public static void Build(Transform[] gates, SoundLibrary library, GameContent content)
         {
@@ -102,13 +102,9 @@ namespace ProjectNexus.EditorTools
 
         private static SpawnGate BuildGate(Transform gate)
         {
-            var light = new GameObject("Warning", typeof(Light)).GetComponent<Light>();
+            var light = LightingUtil.Point("Warning", Vector3.zero, M.Red, 360000f, 14f);
             light.transform.SetParent(gate, false);
             light.transform.localPosition = new Vector3(0f, 3f, 0f);
-            light.type = LightType.Point;
-            light.color = M.Red;
-            light.range = 14f;
-            light.intensity = 30f;
             light.enabled = false;
             var component = gate.gameObject.AddComponent<SpawnGate>();
             AssetUtil.Set(component, "_warning", light);
@@ -166,11 +162,10 @@ namespace ProjectNexus.EditorTools
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 200f;
             camera.fieldOfView = 58.7f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = M.Navy;
             camera.cullingMask = ~(1 << ViewModelLayer);
+            SolidBackground(camera);
 
-            // The weapon is drawn by a second camera so it never clips into walls.
+            // Supplies the weapon's projection; ViewModelPass draws it over the scene so it never clips into walls.
             var viewObject = new GameObject("ViewModelCamera", typeof(Camera));
             viewObject.transform.SetParent(cameraObject.transform, false);
             var viewCamera = viewObject.GetComponent<Camera>();
@@ -178,10 +173,13 @@ namespace ProjectNexus.EditorTools
             viewCamera.nearClipPlane = 0.02f;
             viewCamera.farClipPlane = 10f;
             viewCamera.fieldOfView = 55f;
-            var viewData = viewCamera.GetUniversalAdditionalCameraData();
-            viewData.renderType = CameraRenderType.Overlay;
-            viewData.renderPostProcessing = true;
-            camera.GetUniversalAdditionalCameraData().cameraStack.Add(viewCamera);
+            viewCamera.enabled = false;
+            var passVolume = cameraObject.AddComponent<CustomPassVolume>();
+            passVolume.isGlobal = true;
+            passVolume.injectionPoint = CustomPassInjectionPoint.BeforePostProcess;
+            var pass = (ViewModelPass)passVolume.AddPassOfType(typeof(ViewModelPass));
+            pass.layer = 1 << ViewModelLayer;
+            pass.view = viewCamera;
 
             var views = new[]
             {
@@ -267,11 +265,9 @@ namespace ProjectNexus.EditorTools
             Part(flash, PrimitiveType.Cube, Vector3.zero, new Vector3(flashSize, flashSize * 0.18f, flashSize * 0.4f), flashMaterial);
             Part(flash, PrimitiveType.Cube, Vector3.zero, new Vector3(flashSize * 0.18f, flashSize, flashSize * 0.4f), flashMaterial);
             Part(flash, PrimitiveType.Sphere, Vector3.zero, Vector3.one * flashSize * 0.45f, flashMaterial);
-            var light = flash.gameObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = flashMaterial.GetColor("_BaseColor") * 2.5f;
-            light.range = 7f;
-            light.intensity = 6f;
+            var light = LightingUtil.Point("Flash Light", Vector3.zero, flashMaterial.GetColor("_BaseColor") * 2.5f, 60000f, 7f);
+            light.transform.SetParent(flash, false);
+            light.gameObject.layer = ViewModelLayer;
             flash.gameObject.SetActive(false);
 
             var component = view.AddComponent<WeaponView>();
@@ -282,22 +278,54 @@ namespace ProjectNexus.EditorTools
             return component;
         }
 
+        /// <summary>The arena is an enclosed deck: the camera clears to the palette's background colour.</summary>
+        public static void SolidBackground(Camera camera)
+        {
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = M.Navy;
+            var data = camera.gameObject.AddComponent<HDAdditionalCameraData>();
+            data.clearColorMode = HDAdditionalCameraData.ClearColorMode.Color;
+            data.backgroundColorHDR = M.Navy.linear;
+            data.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        }
+
         private static void BuildPostProcessing()
         {
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumePath);
-            if (profile == null)
+            var profile = LightingUtil.Volume(VolumePath);
+            if (profile.components.Count == 0)
             {
-                profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, VolumePath);
-                var bloom = Add<Bloom>(profile);
-                bloom.threshold.Override(1.05f);
-                bloom.intensity.Override(0.55f);
+                var exposure = LightingUtil.Add<Exposure>(profile);
+                exposure.mode.Override(ExposureMode.Fixed);
+                exposure.fixedExposure.Override(LightingUtil.Exposure);
+                var environment = LightingUtil.Add<VisualEnvironment>(profile);
+                environment.skyType.Override((int)SkyType.Gradient);
+                var sky = LightingUtil.Add<GradientSky>(profile);
+                sky.top.Override(new Color(0.34f, 0.42f, 0.53f));
+                sky.middle.Override(new Color(0.3f, 0.37f, 0.46f));
+                sky.bottom.Override(new Color(0.22f, 0.25f, 0.3f));
+                sky.skyIntensityMode.Override(SkyIntensityMode.Exposure);
+                // One stop above the camera exposure: ambient fill that keeps silhouettes readable.
+                sky.exposure.Override(LightingUtil.Exposure + 1f);
+                var fog = LightingUtil.Add<Fog>(profile);
+                fog.enabled.Override(true);
+                fog.enableVolumetricFog.Override(true);
+                fog.meanFreePath.Override(70f);
+                fog.baseHeight.Override(0f);
+                fog.maximumHeight.Override(16f);
+                fog.albedo.Override(new Color(0.6f, 0.75f, 0.9f));
+                var occlusion = LightingUtil.Add<ScreenSpaceAmbientOcclusion>(profile);
+                occlusion.intensity.Override(1.2f);
+                LightingUtil.Add<ScreenSpaceReflection>(profile).enabled.Override(true);
+                LightingUtil.Add<ContactShadows>(profile).enable.Override(true);
+                LightingUtil.Add<HDShadowSettings>(profile).maxShadowDistance.Override(70f);
+                var bloom = LightingUtil.Add<Bloom>(profile);
+                bloom.intensity.Override(0.22f);
                 bloom.scatter.Override(0.6f);
-                Add<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral);
-                var color = Add<ColorAdjustments>(profile);
+                LightingUtil.Add<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
+                var color = LightingUtil.Add<ColorAdjustments>(profile);
                 color.postExposure.Override(0.15f);
                 color.contrast.Override(12f);
-                var vignette = Add<Vignette>(profile);
+                var vignette = LightingUtil.Add<Vignette>(profile);
                 vignette.intensity.Override(0.22f);
                 vignette.smoothness.Override(0.45f);
                 EditorUtility.SetDirty(profile);
@@ -307,14 +335,6 @@ namespace ProjectNexus.EditorTools
             var volume = new GameObject("PostProcessing").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
-        }
-
-        private static T Add<T>(VolumeProfile profile) where T : VolumeComponent
-        {
-            var component = profile.Add<T>();
-            component.name = typeof(T).Name;
-            AssetDatabase.AddObjectToAsset(component, profile);
-            return component;
         }
     }
 }

@@ -48,7 +48,7 @@ namespace ProjectNexus.EditorTools
             var creditsRoot = UiFactory.Stretch(canvas.transform, "CreditsPanel");
             UiFactory.Text(creditsRoot, "Title", "CREDITS", 60f, center, new Vector2(0f, 280f), new Vector2(800f, 90f), color: MaterialLibrary.Cyan);
             UiFactory.Text(creditsRoot, "Body",
-                "PROJECT NEXUS\n\nDesign brief and concept direction: project owner\nCode, placeholder models, materials and synthesised audio: generated for this project\n\nBuilt with Unity and the Universal Render Pipeline\nUI font: Liberation Sans (SIL Open Font License), shipped with TextMesh Pro",
+                "PROJECT NEXUS\n\nDesign brief and concept direction: project owner\nCode, placeholder models, materials and synthesised audio: generated for this project\n\nBuilt with Unity and the High Definition Render Pipeline\nUI font: Liberation Sans (SIL Open Font License), shipped with TextMesh Pro",
                 28f, center, new Vector2(0f, 40f), new Vector2(1400f, 340f));
             var back = UiFactory.Button(creditsRoot, "Back", "BACK", center, new Vector2(0f, -260f), new Vector2(320f, 62f));
             creditsRoot.gameObject.SetActive(false);
@@ -73,8 +73,7 @@ namespace ProjectNexus.EditorTools
         {
             var go = new GameObject(name, typeof(Camera), typeof(AudioListener));
             var camera = go.GetComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = MaterialLibrary.Navy;
+            GameplayBuilder.SolidBackground(camera);
             go.tag = "MainCamera";
         }
     }

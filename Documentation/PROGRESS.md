@@ -16,10 +16,39 @@
 | M7 Art & Polish | PARZIALE / BLOCKED | 2026-12-04 | Rifinitura procedurale fatta. Il gate "nessun placeholder evidente" NON è soddisfatto: mancano modelli, rig e animazioni finali |
 | M8 QA, Optimization, Release | PARZIALE | 2026-12-04 | Test, build release, smoke e documenti fatti. Smoke manuale, profiling e PC senza Unity: NOT VERIFIED |
 
+## HDRP — Fase 1 (2026-12-05, branch `feature/art-hdrp`)
+
+**Stato:** migrazione e pipeline asset completate; scena dimostrativa e checklist visiva **non iniziate**, in attesa degli asset (`13_ASSET_SHORTLIST.md`). La grafica del gioco resta procedurale: HDRP da solo non la rende simile ai riferimenti.
+
+| Attività | Stato |
+|---|---|
+| 1–4 Migrazione HDRP | DONE |
+| 5 Documentazione | DONE |
+| 6 Pipeline di importazione | DONE (non ancora provata su un pacchetto reale) |
+| 7 Lista asset | DONE; download in attesa dell'utente |
+| 8 Scena dimostrativa | BLOCKED (asset) |
+| 9 Build demo, checklist, approvazione | BLOCKED (dipende da 8) |
+
+| Verifica | Risultato |
+|---|---|
+| `.\Tools\Unity.ps1 -Task Configure` / `Generate` | OK |
+| EditMode | 36/36 PASS |
+| PlayMode (eseguiti prima della pipeline asset, che è solo Editor) | 25/25 PASS |
+| `.\Tools\Build-Windows.ps1` | OK |
+| Smoke Normal, High 1080p | Victory wave 10, 0 errori; wave 9, 11 nemici: media 156 fps, frame peggiore 7,2 ms |
+| Smoke Idle | Game Over, 0 errori |
+| Smoke God, `-Quality Low` | Victory, 0 errori; media 180 fps, frame peggiore 11,4 ms |
+
+Un primo smoke Normal (arena ancora troppo scura) è finito in Game Over alla wave 9. La riga `quality:` di `report.txt` è scritta prima di applicare il profilo e mostra High anche nei run Low.
+
+NOT VERIFIED: partita manuale, audio, preset Medium e Ultra, arma contro il muro a diversi FOV provata a mano, Profiler, revisione del codice da un revisore indipendente.
+
+Limiti noti: il preset Low non riduce più la risoluzione di rendering; tre shader Editor di ProBuilder danno errore senza URP; le particelle di polvere appaiono come quadratini; lo smoke Normal risulta PASS anche se finisce in Game Over.
+
 ## Environment
 
 - Unity: `6000.6.12f1` (`F:\Program Files\Unity\Hub\Editor\6000.6.12f1`)
-- Rendering: URP 17.6.0, spazio colore lineare, quattro preset (Low / Medium / High / Ultra)
+- Rendering: HDRP 17.6.0 (URP 17.6.0 fino alla 0.1.0), spazio colore lineare, quattro preset (Low / Medium / High / Ultra)
 - OS: Windows 11 x64
 - Macchina di verifica: Intel i7-9700KF, NVIDIA RTX 2080 SUPER, 32 GB RAM
 - Modulo IL2CPP: NON installato → backend Mono (ADR-002)
@@ -69,5 +98,6 @@ Lo smoke è un autopilota che usa le armi reali tramite `IPlayerInput` (mira mol
 
 ## Change log
 
+- 2026-12-05: passaggio a HDRP, pipeline di importazione asset.
 - 2026-12-04: starter kit iniziale.
 - 2026-12-04: implementazione M0–M6, rifinitura procedurale M7, test, build Windows e documentazione (0.1.0).

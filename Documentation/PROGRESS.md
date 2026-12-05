@@ -16,6 +16,14 @@
 | M7 Art & Polish | PARZIALE / BLOCKED | 2026-12-04 | Rifinitura procedurale fatta. Il gate "nessun placeholder evidente" NON è soddisfatto: mancano modelli, rig e animazioni finali |
 | M8 QA, Optimization, Release | PARZIALE | 2026-12-04 | Test, build release, smoke e documenti fatti. Smoke manuale, profiling e PC senza Unity: NOT VERIFIED |
 
+## Build da `main` (2026-12-05, commit `d9ab0c2`)
+
+| Verifica (2026-12-05, macchina indicata in Environment) | Risultato |
+|---|---|
+| `.\Tools\Build-Windows.ps1` | OK |
+| `.\Tools\Smoke-Build.ps1 -Mode Normal` (1920×1080 richiesto, High) | PASS: Victory wave 10, 153 eliminazioni, 112 danni subiti, 0 errori; wave 9, 5 nemici: media 112 fps, frame peggiore 11,5 ms |
+| Pacchetto `Builds\PROJECT-NEXUS-0.1.0-win64.zip` (186 MB, senza cartelle di debug) | Creato, eseguibile presente nell'archivio. Avvio dallo zip estratto e PC senza Unity: NOT VERIFIED |
+
 ## Interfaccia unificata (2026-12-05, branch `feature/ui-hud-redesign`)
 
 **Stato:** UI-1…UI-6 implementate e verificate in automatico. Prova manuale con mouse, tastiera e audio: NOT VERIFIED. Prima del commit (2026-12-05) rieseguiti `Test-Unity.ps1` EditMode 90/90 e PlayMode 39/39 PASS e `Build-Windows.ps1` OK; smoke non rieseguito.

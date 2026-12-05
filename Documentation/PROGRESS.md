@@ -33,7 +33,7 @@
 |---|---|
 | `.\Tools\Unity.ps1 -Task Configure` / `Generate` | OK |
 | EditMode | 36/36 PASS |
-| PlayMode (eseguiti prima della pipeline asset, che è solo Editor) | 25/25 PASS |
+| PlayMode | 25/25 PASS |
 | `.\Tools\Build-Windows.ps1` | OK |
 | Smoke Normal, High 1080p | Victory wave 10, 0 errori; wave 9, 11 nemici: media 156 fps, frame peggiore 7,2 ms |
 | Smoke Idle | Game Over, 0 errori |
